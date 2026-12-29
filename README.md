@@ -15,9 +15,9 @@ A Taiwanese software firm that wants to enter Vietnam may need a local partner t
 
 VN–TW Partnership Radar is a one-page scorecard for that moment. It helps a business development manager at a small or mid-size Taiwanese software firm to:
 
-- write down what the public evidence says about a Vietnamese candidate
-- see which points are confirmed and which are still open
-- leave with a next step and a ranked list of questions for the first call
+- Write down what the public evidence says about a Vietnamese candidate
+- See which points are confirmed and which are still open
+- Leave with a next step and a ranked list of questions for the first call
 
 It does not rank vendors or score their quality.
 
