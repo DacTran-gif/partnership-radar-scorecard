@@ -64,6 +64,8 @@ Weights prioritize verification questions. They do not represent an overall vend
 
 A must-have that is Partial or Unknown keeps the candidate off the shortlist, and the recommendation names it.
 
+View Example and Try the Scorecard share one configuration (`CMC` in `index.html`): the same weights, and Delivery capacity and Communication as must-haves. The same statuses therefore give the same recommendation and question order in both. In Evaluate a Partner, users choose their own must-haves.
+
 ## Pilot link
 
 Add `?pilot` to the page address to open Try the Scorecard directly. View Example stays hidden until the participant scores all six criteria with their required fields, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
