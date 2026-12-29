@@ -22,3 +22,9 @@
 ## Mã nguồn
 
 Toàn bộ website nằm trong `index.html`, không có bước build. Mở file bằng trình duyệt để chạy.
+
+Phiên bản hiện tại: Prototype 03. Tên tab hiển thị và hash (giữ nguyên hash để không hỏng liên kết đã chia sẻ):
+
+- View Example (Public Example): `#cmc-global`, chỉ đọc
+- Try the Scorecard (Practice Case): `#practice`, link pilot `?pilot`
+- Evaluate a Partner (My Candidate): `#my-candidate`

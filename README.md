@@ -1,4 +1,6 @@
-# Partnership Radar scorecard
+# VN–TW Partnership Radar
+
+Prototype 03. [Open the scorecard](https://dactran-gif.github.io/partnership-radar-scorecard/).
 
 A partner screening scorecard for Taiwanese software firms exploring Vietnam. Score a candidate on six weighted criteria, mark each as Supported, Partial, Unknown or Conflict, and get a system recommendation and a ranked list of questions for the first call. The final decision stays with the user.
 
@@ -8,9 +10,9 @@ Download `index.html` and open it in a browser. There is nothing to install or b
 
 ## What is inside
 
-- **Public example**: a worked CMC Global case based on a published case study.
-- **Practice case**: the same facts with a blank scorecard to fill in, followed by four short questions. Two are optional.
-- **My candidate**: a blank scorecard where you can change the weights and mark must-have requirements.
+- **View Example**: a read-only CMC Global case based on a published case study.
+- **Try the Scorecard**: the same facts with a blank scorecard to fill in, followed by four short questions. Two are optional.
+- **Evaluate a Partner**: a blank scorecard where you can change the weights and mark must-have requirements.
 
 The page never sends what you type. It saves your entries only in your own browser, and **Reset this case** clears them. Fonts load from Google Fonts.
 
@@ -50,7 +52,7 @@ A must-have that is Partial or Unknown keeps the candidate off the shortlist, an
 
 ## Pilot link
 
-Add `?pilot` to the page address to open the Practice case directly. The Public example stays hidden in that browser until the participant scores all six criteria with their required fields, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
+Add `?pilot` to the page address to open Try the Scorecard directly. View Example stays hidden in that browser until the participant scores all six criteria with their required fields, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
 
 ## About
 
