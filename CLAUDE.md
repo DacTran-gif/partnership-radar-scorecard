@@ -41,6 +41,7 @@ Không có bước build. Mở `index.html` bằng trình duyệt để chạy, 
 - `assets/js/export.js`: xuất văn bản, CSV và Notion
 - `assets/js/view.js`: vẽ giao diện
 - `assets/js/app.js`: sự kiện, điều hướng và khởi chạy trang
+- `docs/screenshots/`: ảnh trong README. Khi giao diện thay đổi rõ, chụp lại ảnh cho khớp. Không điền dữ liệu giả vào ảnh.
 
 Các tệp JS là script thường, dùng chung phạm vi và phải nạp đúng thứ tự trên. Không chuyển sang ES module, vì khi đó mở trực tiếp từ máy sẽ không chạy.
 
