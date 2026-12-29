@@ -9,10 +9,14 @@ Download `index.html` and open it in a browser. There is nothing to install or b
 ## What is inside
 
 - **Public example**: a worked CMC Global case based on a published case study.
-- **Practice case**: the same facts with a blank scorecard to fill in.
+- **Practice case**: the same facts with a blank scorecard to fill in, followed by four short questions. Two are optional.
 - **My candidate**: a blank scorecard with weights you can change.
 
 The page never sends what you type. It saves your entries only in your own browser, and **Reset this case** clears them. Fonts load from Google Fonts.
+
+## Pilot link
+
+Add `?pilot` to the page address to open the Practice case directly. The Public example stays hidden in that browser until the participant scores all six criteria, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
 
 ## About
 
