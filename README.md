@@ -1,6 +1,6 @@
 # Partnership Radar scorecard
 
-A partner screening scorecard for Taiwanese software firms exploring Vietnam. Score a candidate on six weighted criteria, mark each as Supported, Partial, Unknown or Conflict, and get a next step and a ranked list of questions for the first call.
+A partner screening scorecard for Taiwanese software firms exploring Vietnam. Score a candidate on six weighted criteria, mark each as Supported, Partial, Unknown or Conflict, and get a system recommendation and a ranked list of questions for the first call. The final decision stays with the user.
 
 ## Open it
 
@@ -14,9 +14,31 @@ Download `index.html` and open it in a browser. There is nothing to install or b
 
 The page never sends what you type. It saves your entries only in your own browser, and **Reset this case** clears them. Fonts load from Google Fonts.
 
+## How the recommendation works
+
+The page tests these rules in order and shows the first one that applies.
+
+| Situation | System recommendation |
+|---|---|
+| A criterion has no status | Assessment incomplete |
+| Weights do not total 100%, or a required field is empty or invalid | Review your inputs |
+| Any criterion is Conflict | Hold – conflicting evidence |
+| All six criteria are Unknown | Insufficient evidence |
+| Any criterion is Partial or Unknown | Contact for clarification |
+| All six criteria are Supported | Ready for preliminary shortlisting |
+
+Required fields by status:
+
+- **Supported**: evidence, plus a customer or independent source.
+- **Partial**: evidence and its source.
+- **Unknown**: a question to ask.
+- **Conflict**: a description of the disagreement and two different sources.
+
+The page checks that fields are filled in. It does not verify the evidence, and it never treats missing public information as a sign of weak ability.
+
 ## Pilot link
 
-Add `?pilot` to the page address to open the Practice case directly. The Public example stays hidden in that browser until the participant scores all six criteria, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
+Add `?pilot` to the page address to open the Practice case directly. The Public example stays hidden in that browser until the participant scores all six criteria with their required fields, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
 
 ## About
 
