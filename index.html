@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Partnership Radar scorecard</title>
-<meta name="claude:search" content="A partner screening scorecard for Taiwanese software firms exploring Vietnam. A person scores a candidate on six weighted criteria, marks each as supported, partial, unknown or conflict, and gets a next step and a ranked list of questions for the first call. It has a worked CMC Global example, a blank practice case and a blank scorecard. Also known as a vendor evaluation matrix or partner checklist.">
+<meta name="claude:search" content="A partner screening scorecard for Taiwanese software firms exploring Vietnam. A person scores a candidate on six weighted criteria, marks each as supported, partial, unknown or conflict, and gets a next step and a ranked list of questions for the first call. It has a worked CMC Global example, a practice scorecard with a short survey and a blank scorecard. Also known as a vendor evaluation matrix or partner checklist.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap">
 <style>
 /* ---- Tokens ---- */
@@ -13,7 +13,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* ---- Base ---- */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif;overflow-x:clip;overflow-wrap:break-word}
 .w{max-width:1280px;margin:auto;padding-inline:clamp(16px,3vw,40px)}
 h1,h2{font-family:"Noto Serif",Georgia,serif;line-height:1.2;margin:0;text-wrap:balance}h1{font-size:clamp(26px,3vw,36px)}h2{font-size:22px}
 h3{font-size:15px;margin:0 0 6px;color:var(--link)}p,dl,dd{margin:0}a{color:var(--link)}small{font-size:14px;color:var(--soft)}
@@ -64,7 +64,7 @@ th{background:var(--mint);text-align:left;font-size:15px;padding:12px 16px}
 td{border-bottom:1px solid var(--line);padding:18px 16px;vertical-align:top}tr:last-child td{border-bottom:0}
 td.n{font-weight:700}td.n small{display:block;font-weight:400;line-height:1.4;margin-top:2px}td.n .tag{margin-top:6px}
 td.wt{white-space:nowrap}td.wt input{width:72px;margin-right:4px}td.wt .er{width:96px;white-space:normal}
-td :is(input,textarea,select){font-size:15px}td select{min-width:136px;font-weight:600}
+td :is(input,textarea,select){font-size:15px}td textarea{contain:inline-size}td select{min-width:136px;font-weight:600}
 .st{display:inline-block;padding:3px 11px;border-radius:5px;font-weight:600;font-size:15px}
 :is(select,.st)[data-s=Supported]{color:var(--sup);background:color-mix(in srgb,var(--sup) 12%,var(--panel))}:is(select,.st)[data-s=Partial]{color:var(--par);background:color-mix(in srgb,var(--par) 12%,var(--panel))}:is(select,.st)[data-s=Unknown]{color:var(--unk);background:color-mix(in srgb,var(--unk) 14%,var(--panel))}:is(select,.st)[data-s=Conflict]{color:var(--con);background:color-mix(in srgb,var(--con) 12%,var(--panel))}
 .ro{white-space:pre-line}.ro+small{display:block;margin-top:6px}
@@ -114,7 +114,7 @@ html{scroll-padding-bottom:88px}
 .stack td::before{content:attr(data-l);display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:5px}.stack td.n::before{display:none}
 #wsum{padding:0 0 12px}
 .go{position:sticky;bottom:0;z-index:2;display:flex;gap:12px;align-items:center;justify-content:space-between;margin-inline:calc(-1*clamp(16px,3vw,40px));padding:10px clamp(16px,3vw,40px);background:var(--panel);border-top:1px solid var(--field);font-size:15px;font-weight:600}
-.eval:has(textarea:focus,select:focus,input:not([type=checkbox]):focus) .go{visibility:hidden}
+.eval:has(textarea:focus,select:focus,input:not([type=checkbox]):focus) .go{opacity:0;pointer-events:none}
 }
 @media(min-width:600px) and (max-width:900px){.stack tr{grid-template-columns:1fr 152px 1fr}.stack td{grid-column:auto}.stack td.n{grid-column:1/3}.stack td.wt{grid-column:3}}
 @media(max-width:760px){
@@ -123,7 +123,7 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 .top{padding-block:22px 16px}.steps{grid-template-columns:1fr;gap:12px}.facts ul{columns:1}.facts,.pilot{padding:20px 18px}.out>section{padding:20px 18px}
 #o-rate{grid-template-columns:1fr}.acts div,.acts :is(button,.btn){width:100%}
 }
-@media(max-width:600px){.meta,.defs dl,footer .w,#o-act{grid-template-columns:1fr}.card:not(.fixed){grid-template-columns:1fr}.card>b{grid-row:auto}.card label:nth-of-type(n){grid-column:auto}.draft :is(div,button){width:100%}.whyp dl{grid-template-columns:1fr;gap:0}.whyp dd{margin-bottom:12px}}
+@media(max-width:600px){#o-use label{padding-inline:8px;gap:7px}.meta,.defs dl,footer .w,#o-act{grid-template-columns:1fr}.card:not(.fixed){grid-template-columns:1fr}.card>b{grid-row:auto}.card label:nth-of-type(n){grid-column:auto}.draft :is(div,button){width:100%}.whyp dl{grid-template-columns:1fr;gap:0}.whyp dd{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
@@ -206,7 +206,7 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 </main>
 
 <footer><div class="w">
-<div><h2>About</h2><p>Tran Dang Minh Dac, a Global MBA student at Tunghai University, built this prototype for the VN-TW B2B Growth &amp; Partnership Radar. It is for business development managers at Taiwanese software companies.</p><p>Version: Prototype 03</p></div>
+<div><h2>About</h2><p>Tran Dang Minh Dac, a Global MBA student at Tunghai University, built this prototype for the VN–TW B2B Growth &amp; Partnership Radar. It is for business development managers at Taiwanese software companies.</p><p>Version: Prototype 03</p></div>
 <div><h2>Data sources</h2><p>The example uses one <a href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/" target="_blank" rel="noopener">case study published by CMC Global</a>, last checked on December 29, 2026. This site is independent of CMC Global and does not endorse or rate any company.</p></div>
 <div><h2>AI disclosure</h2><p>This site was built with AI assistance. The scorecard does not use AI. Fixed rules turn what you enter into a recommendation.</p></div>
 <div><h2>Privacy</h2><p>Nothing you type is sent to a server. It stays in the open page and is gone when you close or reload it.</p><p>In Evaluate a Partner, “Save draft” keeps one draft in this browser until you delete it. Anyone who uses this browser can open it. Survey answers in Try the Scorecard are never saved.</p><p>Do not enter personal data or confidential company information. There is no login. Fonts load from Google Fonts.</p></div>
