@@ -14,6 +14,12 @@ Download `index.html` and open it in a browser. There is nothing to install or b
 - **Try the Scorecard**: the same facts with a blank scorecard to fill in, followed by four short questions. Two are optional.
 - **Evaluate a Partner**: a blank scorecard where you can change the weights and mark must-have requirements.
 
+## Finding your way
+
+- **Start Assessment** goes to the candidate information in Evaluate a Partner and to the table in the other views. **Jump to Results** and **Back to Assessment** move between the table and the results. None of them changes the page address, because the part after `#` selects the view.
+- A small bar stays at the top while the table scrolls. It shows how many criteria are assessed, how many need fixing, and **View Results**.
+- "What each status means" and "Why these weights?" sit just above the table and are closed until you open them.
+
 ## Privacy
 
 Nothing you type is sent to a server. Entries stay in the open page and are gone when you close or reload it. In Evaluate a Partner, **Save draft** keeps one draft in the browser's localStorage until you delete it. Survey answers in Try the Scorecard are never saved. Do not enter personal data or confidential company information. Fonts load from Google Fonts.
