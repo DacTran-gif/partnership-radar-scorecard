@@ -6,7 +6,26 @@ A partner screening scorecard for Taiwanese software firms exploring Vietnam. Sc
 
 ## Open it
 
-Download `index.html` and open it in a browser. There is nothing to install or build.
+On GitHub, choose **Code > Download ZIP**, unpack it and open `index.html` in a browser. Keep the `assets` folder next to `index.html`. There is nothing to install or build.
+
+## Files
+
+```
+index.html              page structure and fixed text
+assets/
+  css/style.css         colours, layout, phone and tablet views
+  img/icon.svg          browser tab icon
+  js/config.js          version, criteria, default weights, survey choices, CMC Global case
+  js/state.js           what the page holds in memory, and the saved draft
+  js/rules.js           required fields, duplicate sources, recommendation, question order
+  js/export.js          plain text, CSV and Notion exports
+  js/view.js            draws the page
+  js/app.js             buttons, typing and navigation; starts the page
+README.md               this guide
+CLAUDE.md               project rules for AI assistants (in Vietnamese)
+```
+
+The scripts are plain files without modules, so the page also works when opened from a folder. `index.html` loads them in the order above.
 
 ## What is inside
 
@@ -79,7 +98,7 @@ The page shows the total weight as you type and never adjusts it for you. While 
 
 A must-have that is Partial or Unknown keeps the candidate off the shortlist, and the recommendation names it.
 
-View Example and Try the Scorecard share one configuration (`CMC` in `index.html`): the same weights, and Delivery capacity and Communication as must-haves. The same statuses therefore give the same recommendation and question order in both. In Evaluate a Partner, users choose their own must-haves.
+View Example and Try the Scorecard share one configuration (`CMC` in `assets/js/config.js`): the same weights, and Delivery capacity and Communication as must-haves. The same statuses therefore give the same recommendation and question order in both. In Evaluate a Partner, users choose their own must-haves.
 
 ## Pilot link
 

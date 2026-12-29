@@ -17,11 +17,22 @@
 7. Ưu tiên HTML, CSS và JavaScript thuần, giữ cấu trúc đơn giản và dễ bảo trì.
 8. Đảm bảo trải nghiệm responsive trên desktop, tablet và mobile.
 9. Không biến công cụ thành hệ thống chấm điểm chất lượng doanh nghiệp. Trọng số chỉ dùng để ưu tiên các vấn đề cần xác minh.
-10. Tên phiên bản hiện tại là Prototype 03.1. Khi đổi phiên bản, cập nhật Header, phần About, hằng số `TOOL` trong `index.html`, README và tệp này.
+10. Tên phiên bản hiện tại là Prototype 03.1. Khi đổi phiên bản, cập nhật Header, phần About, hằng số `TOOL` trong `assets/js/config.js`, README và tệp này.
 
 ## Mã nguồn
 
-Toàn bộ website nằm trong `index.html`, không có bước build. Mở file bằng trình duyệt để chạy.
+Không có bước build. Mở `index.html` bằng trình duyệt để chạy, giữ thư mục `assets` bên cạnh.
+
+- `index.html`: cấu trúc trang và nội dung cố định
+- `assets/css/style.css`: màu sắc, bố cục, giao diện tablet và mobile
+- `assets/js/config.js`: phiên bản, tiêu chí, trọng số mặc định, câu hỏi khảo sát, dữ liệu CMC Global
+- `assets/js/state.js`: dữ liệu đang giữ trong trang và bản nháp
+- `assets/js/rules.js`: kiểm tra trường bắt buộc, nguồn trùng, khuyến nghị, thứ tự câu hỏi
+- `assets/js/export.js`: xuất văn bản, CSV và Notion
+- `assets/js/view.js`: vẽ giao diện
+- `assets/js/app.js`: sự kiện, điều hướng và khởi chạy trang
+
+Các tệp JS là script thường, dùng chung phạm vi và phải nạp đúng thứ tự trên. Không chuyển sang ES module, vì khi đó mở trực tiếp từ máy sẽ không chạy.
 
 Phiên bản hiện tại: Prototype 03.1. Tên tab hiển thị và hash (giữ nguyên hash để không hỏng liên kết đã chia sẻ):
 
