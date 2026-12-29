@@ -9,7 +9,7 @@
 ## Nguyên tắc bắt buộc
 
 1. Giữ toàn bộ nội dung giao diện bằng tiếng Anh.
-2. Giữ nguyên nhận diện thương hiệu và bảng màu chủ đạo hiện tại.
+2. Giữ nguyên nhận diện thương hiệu và bảng màu chủ đạo hiện tại. Bảng màu theo slide bìa của dự án: navy `#012075`, vàng hổ phách `#febd54`, nền trắng và xám lạnh `#f2f3f7`. Không dùng chữ vàng trên nền trắng vì thiếu tương phản. Bốn màu trạng thái (Supported, Partial, Unknown, Conflict) mang nghĩa riêng, không đổi theo màu thương hiệu.
 3. Duy trì ba chế độ: Public Example, Practice Case và My Candidate.
 4. Không thay đổi hoặc tự tạo thêm dữ liệu thực tế về CMC Global.
 5. Không bổ sung dữ liệu giả, đánh giá giả hoặc kết quả khảo sát chưa được thực hiện.
