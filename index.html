@@ -44,7 +44,7 @@ option{color:var(--ink);background:var(--panel)}
 .steps{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 28px}
 .steps li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:start;align-content:start;border-top:2px solid var(--link);padding-top:12px}
 .steps i{grid-row:1/3;align-self:start;width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}.steps b{padding-top:4px}.steps span{font-size:15px;color:var(--soft)}
-.meta{display:grid;grid-template-columns:1fr 2fr 1fr;gap:16px;margin-bottom:20px}.meta label{font-weight:600;font-size:15px}.meta input{font-weight:400;margin-top:5px}
+.meta{display:grid;grid-template-columns:2fr 1fr;gap:12px 16px;margin-bottom:20px}.meta label{font-weight:600;font-size:15px}.meta :is(input,textarea){font-weight:400;margin-top:5px}.meta>p,.meta .full{grid-column:1/-1}.meta>p{font-size:14px;color:var(--soft)}.meta i{color:var(--con);font-style:normal}
 .facts{background:var(--mint);border-radius:8px;padding:20px 24px;margin-bottom:20px}.facts .tag{background:var(--panel);margin-left:8px;vertical-align:3px}.facts ul{margin:12px 0;padding-left:20px;columns:2;column-gap:40px}.facts li{break-inside:avoid;margin-bottom:7px}
 /* Sources and draft */
 .draft{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;background:var(--mint);border-radius:8px;padding:14px 20px;margin-bottom:20px}.draft p{font-size:15px}.draft div{display:flex;flex-wrap:wrap;gap:10px}.draft button{font-size:15px}
@@ -70,7 +70,7 @@ td :is(input,textarea,select){font-size:15px}td textarea{contain:inline-size}td 
 :is(select,.st)[data-s=Supported]{color:var(--sup);background:color-mix(in srgb,var(--sup) 12%,var(--panel))}:is(select,.st)[data-s=Partial]{color:var(--par);background:color-mix(in srgb,var(--par) 12%,var(--panel))}:is(select,.st)[data-s=Unknown]{color:var(--unk);background:color-mix(in srgb,var(--unk) 14%,var(--panel))}:is(select,.st)[data-s=Conflict]{color:var(--con);background:color-mix(in srgb,var(--con) 12%,var(--panel))}
 .ro{white-space:pre-line}.ro+small{display:block;margin-top:6px}
 :is(input,textarea,select)[aria-invalid]{border:2px solid var(--con)}
-.er{color:var(--con);font-size:14px;font-weight:600;line-height:1.35;margin-top:5px}
+.er{display:block;color:var(--con);font-size:14px;font-weight:600;line-height:1.35;margin-top:5px}
 .must,.links label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}.must{font-size:14px;font-weight:600;margin-top:4px}
 #wsum{padding:14px 16px 0;font-weight:600}
 .go{display:none}
@@ -124,7 +124,8 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 .top{padding-block:22px 16px}.steps{grid-template-columns:1fr;gap:12px}.facts ul{columns:1}.facts,.pilot{padding:20px 18px}.out>section{padding:20px 18px}
 #o-rate{grid-template-columns:1fr}.acts div,.acts :is(button,.btn){width:100%}
 }
-@media(max-width:600px){#req dl{grid-template-columns:1fr}.cov :is(th,td){white-space:nowrap}.cov td:last-child{width:50px}#o-use label{padding-inline:8px;gap:7px}.meta,.defs dl,footer .w,#o-act{grid-template-columns:1fr}.card:not(.fixed){grid-template-columns:1fr}.card>b{grid-row:auto}.card label:nth-of-type(n){grid-column:auto}.draft :is(div,button){width:100%}.whyp dl{grid-template-columns:1fr;gap:0}.whyp dd{margin-bottom:12px}}
+@media(max-width:600px){#m-goal{min-height:90px}#m-name::placeholder{font-size:14px}#req dl{grid-template-columns:1fr}.cov :is(th,td){white-space:nowrap}.cov td:last-child{width:50px}#o-use label{padding-inline:8px;gap:7px}.meta,.defs dl,footer .w,#o-act{grid-template-columns:1fr}.card:not(.fixed){grid-template-columns:1fr}.card>b{grid-row:auto}.card label:nth-of-type(n){grid-column:auto}.draft :is(div,button){width:100%}.whyp dl{grid-template-columns:1fr;gap:0}.whyp dd{margin-bottom:12px}}
+@media(max-width:340px){#m-name::placeholder{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
@@ -147,9 +148,10 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 <section class="draft" id="draft" aria-label="Draft" hidden><p id="d-msg" role="status"></p><div><button data-save type="button">Save draft</button><button id="d-load" type="button">Restore draft</button><button id="d-del" type="button">Delete saved draft</button></div></section>
 
 <div class="meta" id="meta" hidden>
-<label>Candidate name<input id="m-name" placeholder="Company name" maxlength="80"></label>
-<label>Business objective<input id="m-goal" placeholder="Install our product and train users in Vietnam" maxlength="200"></label>
-<label>Evaluation date<input id="m-date" type="date"></label></div>
+<p><i aria-hidden="true">*</i> Required fields</p>
+<label>Candidate name <i aria-hidden="true">*</i><input id="m-name" aria-required="true" aria-describedby="er-m-name" placeholder="Enter the company you want to evaluate." maxlength="80"><span class="er" id="er-m-name" hidden></span></label>
+<label>Evaluation date <i aria-hidden="true">*</i><input id="m-date" type="date" aria-required="true" aria-describedby="er-m-date"><span class="er" id="er-m-date" hidden></span></label>
+<label class="full">Business objective <i aria-hidden="true">*</i><textarea id="m-goal" aria-required="true" aria-describedby="er-m-goal" placeholder="For example, find a Vietnamese partner to implement our software and train local factory staff." maxlength="200"></textarea><span class="er" id="er-m-goal" hidden></span></label></div>
 
 <section class="lib" id="req" aria-labelledby="req-h" hidden><h2 id="req-h">Business requirement</h2><p id="req-g"></p><dl id="req-m"></dl><p>A candidate stays off the shortlist until both must-haves are verified.</p></section>
 
@@ -356,10 +358,15 @@ function check(x){
 const open=x=>!!x.must&&['Partial','Unknown','Conflict'].includes(x.s);
 const bad=x=>Object.keys(check(x)).length>0;
 // Returns [recommendation, explanation]. The order of the tests matters.
+// Evaluate a Partner needs a named candidate, an objective and a date. The CMC Global views have theirs built in.
+const NEED={name:'Please enter the candidate’s name.',goal:'Please describe your business objective.',date:'Please select an evaluation date.'};
+const metaBad=()=>v!=='mine'?[]:Object.keys(NEED).filter(k=>k==='date'?!/^\d{4}-\d\d-\d\d$/.test(cur().date):!cur()[k].trim());
+// Exports carry this label until every required input is complete.
+const PART='Incomplete assessment',partial=()=>['Assessment incomplete','Review your inputs'].includes(decide()[0]);
 function decide(){
   const r=cur().rows,names=f=>and(r.flatMap((x,i)=>f(x)?[CR[i][0]]:[])),is=k=>r.filter(x=>x.s===k).length,left=is(''),n=r.filter(open).length,must=n?`Do not shortlist yet: the must-have${n>1?'s':''} ${names(open)} ${n>1?'are':'is'} not verified. `:'';
   if(left)return['Assessment incomplete',left===6?'No criterion has a status yet. Choose one for each of the six criteria.':`${6-left} of 6 criteria have a status. Still to score: ${names(x=>!x.s)}.`];
-  if(total()!==100||r.some(bad))return['Review your inputs',[total()!==100?`The weights add up to ${total()}%, not 100%.`:'',r.some(bad)?`Complete the marked fields in ${names(bad)}.`:''].filter(Boolean).join(' ')];
+  if(total()!==100||r.some(bad)||metaBad().length)return['Review your inputs',[metaBad().length?'Complete the candidate information before receiving a screening recommendation.':'',total()!==100?`The weights add up to ${total()}%, not 100%.`:'',r.some(bad)?`Complete the marked fields in ${names(bad)}.`:''].filter(Boolean).join(' ')];
   if(is('Conflict'))return['Hold – conflicting evidence',must+`Your sources disagree on ${names(x=>x.s==='Conflict')}. Ask which account is right before you go further. A conflict does not show that the company is unsuitable.`];
   if(is('Unknown')===6)return['Insufficient evidence',must+'None of your sources covers the six criteria. Missing public information does not show that the company lacks the ability. Look for another source or ask your questions.'];
   if(is('Partial')||is('Unknown'))return['Contact for clarification',must+[is('Supported')?`Supported: ${names(x=>x.s==='Supported')}.`:'',is('Partial')?`Only partly covered: ${names(x=>x.s==='Partial')}.`:'',is('Unknown')?`No information yet: ${names(x=>x.s==='Unknown')}.`:'','These are gaps to ask about, not signs of weak ability.'].filter(Boolean).join(' ')];
@@ -373,6 +380,8 @@ function mark(id,er,msg){
   m.hidden=!msg;if(m.textContent!==(msg||''))m.textContent=msg||'';
 }
 let tried=false,lastW=0;
+// Candidate fields the user has emptied. Their errors also appear once all six criteria have a status, or after an export.
+const emptied=new Set();
 // Shows the source links and puts each message under its field.
 function fields(){
   if(v==='cmc')return;
@@ -387,6 +396,8 @@ function fields(){
     mark('s'+i,'er-s'+i,tried&&!x.s?'Choose a status.':'');
     if(v==='mine')mark('w'+i,'er-w'+i,off!==null&&i===lastW?`Total is ${off}%. ${off<100?'Add '+(100-off):'Remove '+(off-100)}.`:'');
   });
+  const no=metaBad(),ask=tried||cur().rows.every(x=>x.s);
+  if(v==='mine')for(const k in NEED)mark('m-'+k,'er-m-'+k,no.includes(k)&&(ask||emptied.has(k))?NEED[k]:'');
   cur().sources.forEach((z,i)=>{
     if(z.fixed)return;
     const by=cur().rows.filter(x=>used(x).includes(z)),con=by.some(x=>x.s==='Conflict'),twin=by.some(x=>check(x).a===SAMEDOC)&&cur().sources.slice(0,i).find(o=>same(o,z));
@@ -414,9 +425,9 @@ const longDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s+'T00:00'))?new 
 const about=z=>[z.type&&'Type: '+z.type,z.pub.trim()&&'Published: '+longDate(z.pub),z.rev&&'Reviewed: '+longDate(z.rev)].filter(Boolean).join('. ');
 // Draws the Sources list.
 function cards(){
-  const f=(z,i,k,n,a)=>`<label>${n}<input id="z${k}${i}" data-z="${i}" data-f="${k}" value="${esc(z[k])}" aria-describedby="er-z${k}${i}" ${a}><p class="er" id="er-z${k}${i}" hidden></p></label>`;
+  const f=(z,i,k,n,a)=>`<label>${n}<input id="z${k}${i}" data-z="${i}" data-f="${k}" value="${esc(z[k])}" aria-describedby="er-z${k}${i}" ${a}><span class="er" id="er-z${k}${i}" hidden></span></label>`;
   $('cards').innerHTML=cur().sources.map((z,i)=>z.fixed?`<div class="card fixed"><b>S${i+1}</b><div><a href="${esc(z.url)}" target="_blank" rel="noopener">${esc(z.name)}</a><small>${esc(about(z))}</small></div></div>`
-  :`<div class="card" role="group" aria-label="Source S${i+1}"><b>S${i+1}</b>${f(z,i,'name','Source name','maxlength="160" placeholder="Report, page or call"')}${f(z,i,'url','Source URL','type="url" maxlength="500" placeholder="https://"')}${f(z,i,'pub','Publication date','maxlength="40" placeholder="2026-03-15"')}${f(z,i,'rev','Date reviewed','type="date"')}<label>Source type<select id="ztype${i}" data-z="${i}" data-f="type" aria-describedby="er-ztype${i}"><option value="">Choose</option>${TYPES.map(k=>`<option${k===z.type?' selected':''}>${k}</option>`).join('')}</select><p class="er" id="er-ztype${i}" hidden></p></label><button type="button" data-del="${i}" aria-label="Remove source S${i+1}">Remove</button></div>`).join('');
+  :`<div class="card" role="group" aria-label="Source S${i+1}"><b>S${i+1}</b>${f(z,i,'name','Source name','maxlength="160" placeholder="Report, page or call"')}${f(z,i,'url','Source URL','type="url" maxlength="500" placeholder="https://"')}${f(z,i,'pub','Publication date','maxlength="40" placeholder="2026-03-15"')}${f(z,i,'rev','Date reviewed','type="date"')}<label>Source type<select id="ztype${i}" data-z="${i}" data-f="type" aria-describedby="er-ztype${i}"><option value="">Choose</option>${TYPES.map(k=>`<option${k===z.type?' selected':''}>${k}</option>`).join('')}</select><span class="er" id="er-ztype${i}" hidden></span></label><button type="button" data-del="${i}" aria-label="Remove source S${i+1}">Remove</button></div>`).join('');
   $('add').hidden=v==='cmc'||cur().sources.length>=20;$('lib-n').hidden=v==='cmc';
 }
 function assessed(){
@@ -461,7 +472,7 @@ function progress(){
   $('indep').textContent=locked()?'The worked example opens after you finish, so your evaluation stays your own.':'My own answers are in View Example, so try yours first.';
 }
 function draw(){
-  const c=cur();tried=false;lastW=0;
+  const c=cur();tried=false;lastW=0;emptied.clear();
   if(v==='cmc')seen=true;
   cards();
   document.querySelector('.tabs [data-v=cmc]').hidden=locked();
@@ -486,7 +497,8 @@ function draw(){
 }
 function text(){
   const c=cur(),o=[v==='practice'?'VN–TW Partnership Radar, Prototype 03: Try the Scorecard, CMC Global':title()];
-  if(v==='mine'){if(c.goal.trim())o.push('Business objective: '+c.goal.trim());if(c.date)o.push('Evaluation date: '+longDate(c.date))}
+  if(partial())o.push('Status: '+PART);
+  if(v==='mine'){o.push('Candidate: '+(c.name.trim()||'not entered'),'Business objective: '+(c.goal.trim().replace(/\s+/g,' ')||'not entered'),'Evaluation date: '+(c.date?longDate(c.date):'not entered'));for(const k of metaBad())o.push('To fix: '+NEED[k])}
   const[d,why]=recommend();
   o.push('','Screening recommendation (system): '+d,'Why: '+why,'','Evidence coverage, not vendor performance:',...tally().map(x=>`  ${x.n}: ${amount(x)} – ${x.w}%`),'');
   if(v!=='practice')o.push((v==='cmc'?'Final decision by the author: ':'My final decision: ')+(c.act||'not chosen'));
@@ -509,10 +521,10 @@ function csv(){
   const c=cur(),[d]=recommend();
   // Text that a spreadsheet would run as a formula gets a leading apostrophe.
   const cell=x=>{x=String(x).replace(/\r\n?/g,'\n').trim();if(/^[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
-  const head=['Candidate name','Evaluation date','Business objective','Criterion','Weight (%)','Must-have requirement','Evidence','Evidence status','Source name','Source URL','Source date','Follow-up question','System recommendation','User decision','Decision rationale','Source type','Date reviewed','Input to fix'];
+  const head=['Candidate name','Evaluation date','Business objective','Criterion','Weight (%)','Must-have requirement','Evidence','Evidence status','Source name','Source URL','Source date','Follow-up question','System recommendation','User decision','Decision rationale','Source type','Date reviewed','Input to fix','Assessment status'];
   const rows=c.rows.map((x,i)=>{
     const L=used(x),all=f=>L.some(z=>f(z))?L.map(z=>f(z)||'-').join(' | '):'';
-    return[c.name,c.date,c.goal,CR[i][0],x.w,x.must?'Yes':'No',x.e,x.s||'Unassessed',all(z=>z.name.trim()),all(z=>webUrl(z.url)),all(z=>z.pub.trim()),x.q,d,c.act,c.next,all(z=>z.type),all(z=>z.rev),Object.values(check(x)).join(' ')];
+    return[c.name,c.date,c.goal,CR[i][0],x.w,x.must?'Yes':'No',x.e,x.s||'Unassessed',all(z=>z.name.trim()),all(z=>webUrl(z.url)),all(z=>z.pub.trim()),x.q,d,c.act,c.next,all(z=>z.type),all(z=>z.rev),Object.values(check(x)).join(' '),partial()?PART:'Complete assessment'];
   });
   return'\uFEFF'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
 }
@@ -520,9 +532,9 @@ function markdown(){
   const c=cur(),[d,why]=recommend(),m=s=>String(s).trim().replace(/\s*\n\s*/g,' ').replace(/[\\`*_[\]|<]/g,'\\$&'),or=(s,z)=>m(s)||z;
   const link=z=>{const u=webUrl(z.url).replace(/\(/g,'%28').replace(/\)/g,'%29');return u?`[${m(z.name)}](${u})`:m(z.name)};
   const z=c.sources.filter(z=>z.name.trim()),g=gaps();
-  return[`# ${or(c.name,'Unnamed candidate')}: partner scorecard`,'','## Candidate overview','',`- **Candidate:** ${or(c.name,'not entered')}`,`- **Evaluation date:** ${c.date||'not entered'}`,`- **Business objective:** ${or(c.goal,'not entered')}`,
+  return[`# ${or(c.name,'Unnamed candidate')}: partner scorecard`,...(partial()?['',`> **${PART}**`]:[]),'','## Candidate overview','',`- **Candidate:** ${or(c.name,'not entered')}`,`- **Evaluation date:** ${c.date||'not entered'}`,`- **Business objective:** ${or(c.goal,'not entered')}`,
   '','## Evidence assessment','','| Criterion | Weight | Must-have | Status | Evidence | Sources |','| --- | --- | --- | --- | --- | --- |',...c.rows.map((x,i)=>`| ${CR[i][0]} | ${x.w}% | ${x.must?'Yes':'No'} | ${x.s||'Unassessed'} | ${m(x.e)||'-'} | ${used(x).map(tagOf).join(', ')||'-'} |`),
-  ...(c.rows.some(bad)?['','Inputs to fix:','',...c.rows.flatMap((x,i)=>Object.values(check(x)).map(e=>`- **${CR[i][0]}:** ${m(e)}`))]:[]),
+  ...(c.rows.some(bad)||metaBad().length?['','Inputs to fix:','',...metaBad().map(k=>'- '+NEED[k]),...c.rows.flatMap((x,i)=>Object.values(check(x)).map(e=>`- **${CR[i][0]}:** ${m(e)}`))]:[]),
   '','## Priority questions','',...(g.length?g.map((x,i)=>`${i+1}. **${x.name}** (${x.s}${x.must?', must-have':''}): ${m(x.q)||'no question written yet'}`):['No open questions.']),
   '','## Screening recommendation','',`**${d}**`,'',m(why),'','Evidence coverage, not vendor performance:','',...tally().map(x=>`- ${x.n}: ${amount(x)} – ${x.w}%`),
   '','## Final decision','',`- **Decision:** ${c.act||'not chosen'}`,`- **Reason and next step:** ${or(c.next,'not entered')}`,
@@ -534,7 +546,7 @@ document.addEventListener('input',e=>{
   if(k==='link'){const r=c.rows[t.dataset.i],id=t.dataset.id;r.src=t.checked?[...r.src,id]:r.src.filter(x=>x!==id)}
   else if(k){const r=c.rows[t.dataset.i];r[k]=k==='w'?clampW(t.value):k==='must'?(t.checked?'1':''):t.value;if(k==='w')lastW=+t.dataset.i;if(k==='w'&&t.value!==''&&t.value!==String(r.w))t.value=r.w;if(k==='s')t.dataset.s=t.value}
   else if(t.dataset?.z)c.sources[t.dataset.z][t.dataset.f]=t.value;
-  else if(t.id.startsWith('m-'))c[t.id.slice(2)]=t.value;
+  else if(t.id.startsWith('m-')){c[t.id.slice(2)]=t.value;if(!t.value.trim())emptied.add(t.id.slice(2))}
   else if(t.id==='next'||t.id==='improve')c[t.id]=t.value;
   else if(t.id==='final')c.act=t.value;
   else if(t.name in ASK)c[t.name]=t.value;
@@ -592,16 +604,18 @@ async function copyOut(b,s){
 }
 $('copy').addEventListener('click',async()=>{
   if(v==='practice'){const m=missing();if(m.length){tried=true;fields();m[0][1].focus();return}}
-  await copyOut($('copy'),text());
+  await copyOut($('copy'),text());showMissing();
   if(v==='practice'&&!cur().done){cur().done='1';progress()}
 });
-$('notion').addEventListener('click',()=>copyOut($('notion'),markdown()));
+// An unfinished scorecard can still be exported. It is labelled, and the missing inputs are marked on the page.
+const showMissing=()=>{if(v==='mine'&&partial()){tried=true;fields()}};
+$('notion').addEventListener('click',()=>{copyOut($('notion'),markdown());showMissing()});
 $('csv').addEventListener('click',()=>{
   const c=cur(),a=document.createElement('a'),n=c.name.trim().replace(/[\\/:*?"<>|\s\x00-\x1f]+/g,'-').replace(/^[-.]+|[-.]+$/g,'');
   a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));
   a.download=`partner-scorecard-${n||'candidate'}-${c.date||today()}.csv`;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-  dirty.delete(v);draftBar();
+  dirty.delete(v);draftBar();showMissing();
 });
 addEventListener('hashchange',()=>{undo=null;route();scrollTo(0,0)});
 route();

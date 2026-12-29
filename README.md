@@ -29,9 +29,10 @@ A source without a URL, such as a call or interview, is identified by its name, 
 ## Export
 
 - **Export CSV** downloads one line per criterion in UTF-8 for Excel, Google Sheets and Notion. Several sources share a cell, separated by ` | `, in the same order in every source column. Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so that a spreadsheet does not run it as a formula.
-- The last CSV column, **Input to fix**, repeats the messages shown on the page. **Copy for Notion** and **Copy scorecard** list them too.
+- The CSV column **Input to fix** repeats the messages shown on the page. **Copy for Notion** and **Copy scorecard** list them too.
 - **Copy for Notion** copies the scorecard as Markdown.
 - **Copy scorecard** copies plain text.
+- An unfinished scorecard can be saved as a draft or exported. Every export then says **Incomplete assessment**. In the CSV this is the last column, **Assessment status**.
 
 If Excel shows the whole file in one column, import it with **Data > From Text/CSV** and choose the comma as the delimiter.
 
@@ -42,7 +43,7 @@ The page tests these rules in order and shows the first one that applies.
 | Situation | Screening recommendation |
 |---|---|
 | A criterion has no status | Assessment incomplete |
-| Weights do not total 100%, or a required field is empty or invalid | Review your inputs |
+| The candidate name, business objective or evaluation date is missing (Evaluate a Partner only), weights do not total 100%, or a required field is empty or invalid | Review your inputs |
 | Any criterion is Conflict | Hold – conflicting evidence |
 | All six criteria are Unknown | Insufficient evidence |
 | Any criterion is Partial or Unknown | Contact for clarification |
