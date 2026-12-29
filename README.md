@@ -14,7 +14,21 @@ Download `index.html` and open it in a browser. There is nothing to install or b
 - **Try the Scorecard**: the same facts with a blank scorecard to fill in, followed by four short questions. Two are optional.
 - **Evaluate a Partner**: a blank scorecard where you can change the weights and mark must-have requirements.
 
-The page never sends what you type. It saves your entries only in your own browser, and **Reset this case** clears them. Fonts load from Google Fonts.
+## Privacy
+
+Nothing you type is sent to a server. Entries stay in the open page and are gone when you close or reload it. In Evaluate a Partner, **Save draft** keeps one draft in the browser's localStorage until you delete it. Survey answers in Try the Scorecard are never saved. Do not enter personal data or confidential company information. Fonts load from Google Fonts.
+
+## Sources
+
+List each source once with its name, URL, publication date, date reviewed and type (Vendor, Customer, Independent or Other). Then link it to one or more criteria. A criterion can have several sources.
+
+## Export
+
+- **Export CSV** downloads one line per criterion in UTF-8 for Excel, Google Sheets and Notion. Several sources share a cell, separated by ` | `, in the same order in every source column. Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so that a spreadsheet does not run it as a formula.
+- **Copy for Notion** copies the scorecard as Markdown.
+- **Copy scorecard** copies plain text.
+
+If Excel shows the whole file in one column, import it with **Data > From Text/CSV** and choose the comma as the delimiter.
 
 ## How the recommendation works
 
@@ -31,8 +45,8 @@ The page tests these rules in order and shows the first one that applies.
 
 Required fields by status:
 
-- **Supported**: evidence, plus a customer or independent source.
-- **Partial**: evidence and its source.
+- **Supported**: evidence, plus at least one customer or independent source.
+- **Partial**: evidence and at least one source.
 - **Unknown**: a question to ask.
 - **Conflict**: a description of the disagreement and two different sources.
 
@@ -52,7 +66,7 @@ A must-have that is Partial or Unknown keeps the candidate off the shortlist, an
 
 ## Pilot link
 
-Add `?pilot` to the page address to open Try the Scorecard directly. View Example stays hidden in that browser until the participant scores all six criteria with their required fields, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
+Add `?pilot` to the page address to open Try the Scorecard directly. View Example stays hidden until the participant scores all six criteria with their required fields, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
 
 ## About
 

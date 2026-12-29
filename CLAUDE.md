@@ -28,3 +28,5 @@ Phiên bản hiện tại: Prototype 03. Tên tab hiển thị và hash (giữ n
 - View Example (Public Example): `#cmc-global`, chỉ đọc
 - Try the Scorecard (Practice Case): `#practice`, link pilot `?pilot`
 - Evaluate a Partner (My Candidate): `#my-candidate`
+
+Lưu trữ: không tự động lưu bất cứ dữ liệu nào. Chỉ nút "Save draft" trong Evaluate a Partner được ghi localStorage (khóa `partnership-radar:draft`). Không lưu câu trả lời của người tham gia khảo sát.
