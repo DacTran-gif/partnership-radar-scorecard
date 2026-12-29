@@ -53,6 +53,8 @@ const blank = () => ({
   rows: CR.map(c => ({ w: c[1], e: '', s: '', q: '', src: [], must: '' })),
   sources: [source('1')],
   next: '',
+  offer: '',
+  want: '',
   act: '',
   rate: '',
   use: '',

@@ -24,7 +24,10 @@ function text() {
   );
   if (v !== 'practice')
     o.push((v === 'cmc' ? 'Final decision by the author: ' : 'My final decision: ') + (c.act || 'not chosen'));
-  o.push('Reason and next step: ' + (c.next.trim() || 'none written'), '');
+  o.push('Reason and next step: ' + (c.next.trim() || 'none written'));
+  if (c.offer.trim()) o.push('What we can offer: ' + c.offer.trim());
+  if (c.want.trim()) o.push('What this partner may want (to confirm): ' + c.want.trim());
+  o.push('');
   c.rows.forEach((x, i) => {
     o.push(
       `${CR[i][0]} (${x.w}%${x.must ? ', must-have' : ''}): ${x.s || 'Not scored'}`,
@@ -110,6 +113,8 @@ function csv() {
     'Date reviewed',
     'Input to fix',
     'Assessment status',
+    'What we can offer',
+    'What this partner may want',
     'Tool version',
   ];
   const rows = c.rows.map((x, i) => {
@@ -135,6 +140,8 @@ function csv() {
       all(z => z.rev),
       [...general(), ...(x.s ? [] : ['Choose a status.']), ...Object.values(check(x))].join(' '),
       partial() ? PART : 'Complete assessment',
+      c.offer,
+      c.want,
       TOOL,
     ];
   });
@@ -208,6 +215,15 @@ function markdown() {
     '',
     `- **Decision:** ${c.act || 'not chosen'}`,
     `- **Reason and next step:** ${or(c.next, 'not entered')}`,
+    ...(c.offer.trim() || c.want.trim()
+      ? [
+          '',
+          '## First call',
+          '',
+          `- **What we can offer:** ${or(c.offer, 'not entered')}`,
+          `- **What this partner may want (to confirm):** ${or(c.want, 'not entered')}`,
+        ]
+      : []),
     '',
     '## Sources',
     '',

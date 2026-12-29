@@ -19,6 +19,16 @@
 9. Không biến công cụ thành hệ thống chấm điểm chất lượng doanh nghiệp. Trọng số chỉ dùng để ưu tiên các vấn đề cần xác minh.
 10. Tên phiên bản hiện tại là Prototype 03.1. Khi đổi phiên bản, cập nhật Header, phần About, hằng số `TOOL` trong `assets/js/config.js`, README và tệp này.
 
+## Liên hệ với môn học
+
+Mục "Marketing strategy behind this tool" cuối trang (`#strategy`) nối công cụ với kiến thức môn học: STP, Jobs to Be Done, Customer Perceived Value, Service-Dominant Logic, bằng chứng thay cho giả định, đàm phán đôi bên cùng có lợi. Khi sửa:
+
+- Chỉ nêu khái niệm mà công cụ thực sự áp dụng. Không thêm khái niệm chỉ để cho đủ.
+- Viết bằng lời của tác giả, không chép câu chữ hoặc hình trong slide, vì slide có bản quyền.
+- Giữ rõ rằng đối tượng, nhu cầu và giá trị vẫn là giả thuyết cần kiểm chứng.
+
+"What we can offer" và "What this partner may want" chỉ có trong Evaluate a Partner, không bắt buộc và không ảnh hưởng khuyến nghị.
+
 ## Mã nguồn
 
 Không có bước build. Mở `index.html` bằng trình duyệt để chạy, giữ thư mục `assets` bên cạnh.

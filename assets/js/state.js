@@ -26,7 +26,7 @@ const KEY = 'partnership-radar:',
 function clean(o) {
   if (o?.rows?.length !== CR.length || !Array.isArray(o.sources)) return null;
   const d = blank();
-  for (const f of ['next', 'act', 'name', 'goal', 'date']) d[f] = str(o[f]);
+  for (const f of ['next', 'offer', 'want', 'act', 'name', 'goal', 'date']) d[f] = str(o[f]);
   if (!ASK.act.includes(d.act)) d.act = '';
   d.sources = o.sources.slice(0, 20).map((z, i) =>
     source(str(z?.id) || 'x' + i, {

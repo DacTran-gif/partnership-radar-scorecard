@@ -31,13 +31,13 @@ The scripts are plain files without modules, so the page also works when opened 
 
 - **View Example**: a read-only CMC Global case based on a published case study.
 - **Try the Scorecard**: the same facts with a blank scorecard to fill in, followed by four short questions. Two are optional.
-- **Evaluate a Partner**: a blank scorecard where you can change the weights and mark must-have requirements.
+- **Evaluate a Partner**: a blank scorecard where you can change the weights and mark must-have requirements. **Prepare the first call** adds two optional notes: what you can offer and what the partner may want. They appear in the draft and the exports and never change the recommendation.
 
 ## Finding your way
 
 - **Start Assessment** goes to the candidate information in Evaluate a Partner and to the table in the other views. **Jump to Results** and **Back to Assessment** move between the table and the results. None of them changes the page address, because the part after `#` selects the view.
 - A small bar stays at the top while the table scrolls. It shows how many criteria are assessed, how many need fixing, and **View Results**.
-- "What each status means" and "Why these weights?" sit just above the table and are closed until you open them.
+- "What each status means", "How to write a useful question" and "Why these weights?" sit just above the table and are closed until you open them.
 
 ## Privacy
 
@@ -99,6 +99,20 @@ The page shows the total weight as you type and never adjusts it for you. While 
 A must-have that is Partial or Unknown keeps the candidate off the shortlist, and the recommendation names it.
 
 View Example and Try the Scorecard share one configuration (`CMC` in `assets/js/config.js`): the same weights, and Delivery capacity and Communication as must-haves. The same statuses therefore give the same recommendation and question order in both. In Evaluate a Partner, users choose their own must-haves.
+
+## Marketing strategy behind the tool
+
+The prototype applies ideas from the course Marketing Strategy in the Digital Age (GMBA, Tunghai University). The page explains them under "Marketing strategy behind this tool", which is open in View Example and closed in the other views.
+
+| Idea | Where it shows in the tool |
+|---|---|
+| Segmentation, targeting and positioning | One target audience: business development managers at small and mid-size Taiwanese software firms who need an implementation partner in Vietnam. Not a directory or a vendor ranking. |
+| Jobs to be done | The page answers one job: decide whether a company deserves a first call, and what to ask. |
+| Customer perceived value | A next step, ranked questions and notes to share, with no price, login or installation. |
+| Service-dominant logic and value co-creation | The tool gives structure. The user brings evidence and judgment and makes the final decision. |
+| Evidence, not assumptions | A claim that only the vendor makes stays Partial. Supported needs a customer or independent source. |
+| Win-win negotiation | Prepare the first call: what we can offer and what the partner may want. |
+| Opportunity hypothesis | The audience, the job and the value are still assumptions. The pilot is there to test them, and the site shows no pilot results. |
 
 ## Pilot link
 

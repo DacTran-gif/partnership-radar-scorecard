@@ -26,7 +26,7 @@ document.addEventListener('input', e => {
   else if (t.id.startsWith('m-')) {
     c[t.id.slice(2)] = t.value;
     if (!t.value.trim()) emptied.add(t.id.slice(2));
-  } else if (t.id === 'next' || t.id === 'improve') c[t.id] = t.value;
+  } else if (['next', 'improve', 'offer', 'want'].includes(t.id)) c[t.id] = t.value;
   else if (t.id === 'final') c.act = t.value;
   else if (t.name in ASK) c[t.name] = t.value;
   else return;

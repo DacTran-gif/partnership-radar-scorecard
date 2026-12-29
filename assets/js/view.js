@@ -324,6 +324,9 @@ function draw() {
   $('facts').hidden = $('pilot').hidden = v !== 'practice';
   for (const k of ['name', 'goal', 'date']) $('m-' + k).value = c[k];
   $('next').value = c.next;
+  $('call').hidden = v !== 'mine';
+  for (const k of ['offer', 'want']) $(k).value = c[k];
+  $('strategy').open = v === 'cmc'; // closed in the survey and in the user's own work
   $('final').innerHTML = '<option value="">Choose</option>' + opt(ASK.act, c.act);
   const ro = v === 'cmc';
   $('final').hidden = v !== 'mine';
