@@ -7,7 +7,9 @@
 <style>
 /* ---- Tokens ---- */
 :root{color-scheme:light dark;--bg:light-dark(#f4f4ee,#0e1d21);--ink:light-dark(#16323a,#e8eeea);--soft:light-dark(#4d646a,#a9bcbd);--panel:light-dark(#fff,#152a2f);--line:light-dark(#d5dcd9,#2c454d);--field:light-dark(#7b9096,#6f8d95);--deep:light-dark(#163a41,#24545d);--mint:light-dark(#d8e9e2,#1c3f3d);--link:light-dark(#0f665f,#7fd1c0);
---sup:light-dark(#1f7a4d,#5cc58f);--par:light-dark(#3a6ea5,#85b4e6);--unk:light-dark(#96520f,#eba65c);--con:light-dark(#b3322c,#f08a82)}
+--sup:light-dark(#1f7a4d,#5cc58f);--par:light-dark(#3a6ea5,#85b4e6);--unk:light-dark(#96520f,#eba65c);--con:light-dark(#b3322c,#f08a82);
+/* Chart fills. Checked for colour-blind separation; Unknown is lighter here than in text. */
+--f-sup:light-dark(#1f7a4d,#3fae76);--f-par:light-dark(#3a6ea5,#5b93d1);--f-unk:light-dark(#cf8420,#c99022);--f-con:light-dark(#b3322c,#d0453d);--f-none:light-dark(#c3ccc9,#4a626a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* ---- Base ---- */
 *{box-sizing:border-box;min-width:0}
@@ -68,11 +70,20 @@ td :is(input,textarea,select){font-size:15px}td select{min-width:136px;font-weig
 .go{display:none}
 /* ---- Results ---- */
 .res{padding-top:32px;scroll-margin-top:0}.res:focus{outline:0}.res h2{margin-bottom:12px}
-.out{display:grid;grid-template-columns:1.15fr 1.35fr 1fr;background:var(--panel);border-radius:8px;overflow:hidden}.out>div{padding:22px 24px}.out>div:first-child{background:var(--mint)}
-#dec{font-size:24px;font-weight:700;line-height:1.25;text-wrap:balance}#why{font-size:15px;margin-top:8px}
-.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--field) 45%,transparent);margin:14px 0 6px}.bar i{display:block}.bar .fix{background:repeating-linear-gradient(135deg,var(--con) 0 3px,var(--panel) 3px 7px)}
-.out ol{margin:0 0 10px;padding-left:22px;font-size:15px}.out li{margin-bottom:8px}.out ol b{font-weight:600}.out small{display:block;margin-top:6px}
-#final-p{font-weight:600}.out label{display:block;margin:16px 0 5px;font-size:15px;font-weight:600}#next{font-size:15px}
+.out{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.out>section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px 24px}
+.out h3{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;font-size:17px;color:var(--ink);margin-bottom:14px}
+.out .rec{background:var(--mint);border-color:transparent}.rec .tag{background:var(--panel)}.out .mine{border:2px solid var(--link)}
+.verdict{display:flex;gap:14px;align-items:center}#ico{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--panel)}
+#dec{font-size:clamp(21px,2.2vw,26px);font-weight:700;line-height:1.2;text-wrap:balance}#why{margin-top:14px;max-width:62ch}
+.bar{display:flex;gap:2px;height:24px;border-radius:4px;overflow:hidden}.bar i{display:block;min-width:0}
+.fix{background:repeating-linear-gradient(135deg,var(--f-con) 0 3px,var(--panel) 3px 7px)}
+.cov{margin-top:12px;border-radius:0}.cov :is(th,td){background:none;border:0;padding:5px 0;font-size:15px;vertical-align:middle}.cov th{font-weight:600}.cov td{text-align:right;font-variant-numeric:tabular-nums}.cov td:last-child{width:72px;font-weight:600}
+.cov i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:10px;vertical-align:-2px}.cov .zero :is(th,td){color:var(--soft);font-weight:400}
+.cap{font-size:14px;color:var(--soft);margin-top:10px}
+.qs{list-style:none;margin:0;padding:0}.qs li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}.qs li:first-child{border-top:0;padding-top:0}
+.qs>li>b{font-size:18px;line-height:1.35;color:var(--link);font-variant-numeric:tabular-nums}.qs div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600}.qs p{grid-column:2}.qs .st{font-size:13px;padding:2px 9px}.qs .none{color:var(--soft)}
+#more summary{display:flex;align-items:center;min-height:44px;margin-top:6px;font-weight:600;color:var(--link);cursor:pointer}#more summary::before{content:"+";width:32px;font-size:20px}#more[open] summary::before{content:"–"}#more summary::-webkit-details-marker{display:none}#more .qs li:first-child{border-top:1px solid var(--line);padding-top:12px}
+#final-p{font-weight:700;font-size:18px}.out label{display:block;margin:16px 0 5px;font-weight:600}
 /* ---- Survey ---- */
 .pilot{background:var(--deep);color:#fff;border-radius:8px;padding:26px 28px;margin-top:24px}.pilot h2{font-size:24px}.pilot p{margin-top:8px;max-width:75ch}.pilot a{color:inherit}
 .pilot fieldset{border:0;padding:0;margin:26px 0 0}.pilot legend,.pilot .t{font-weight:600;padding:0;margin-bottom:10px}.pilot .t{display:block;margin-top:26px}.pilot small{color:inherit;font-weight:400;margin-left:6px;opacity:.9}
@@ -104,7 +115,7 @@ html{scroll-padding-bottom:88px}
 @media(max-width:760px){
 input,textarea,select,td :is(input,textarea,select),#next,#manual{font-size:16px}
 .tabs{gap:6px}.tabs a{flex:1;justify-content:center;text-align:center;font-size:15px;line-height:1.25;padding:6px 2px}
-.top{padding-block:22px 16px}.steps{grid-template-columns:1fr;gap:12px}.facts ul{columns:1}.facts,.pilot{padding:20px 18px}.out>div{padding:20px 18px}
+.top{padding-block:22px 16px}.steps{grid-template-columns:1fr;gap:12px}.facts ul{columns:1}.facts,.pilot{padding:20px 18px}.out>section{padding:20px 18px}
 #o-rate{grid-template-columns:1fr}.acts div,.acts :is(button,.btn){width:100%}
 }
 @media(max-width:600px){.meta,.defs dl,footer .w,#o-act{grid-template-columns:1fr}.whyp dl{grid-template-columns:1fr;gap:0}.whyp dd{margin-bottom:12px}}
@@ -166,9 +177,14 @@ input,textarea,select,td :is(input,textarea,select),#next,#manual{font-size:16px
 </div>
 
 <section class="res" id="results" tabindex="-1" aria-labelledby="res-h"><h2 id="res-h">Results</h2><div class="out">
-<div aria-live="polite"><h3>System recommendation</h3><div id="dec"></div><p id="why"></p><div class="bar" id="bar" role="img"></div><small id="cnt"></small></div>
-<div><h3>Ask first</h3><ol id="ask"></ol><small>Conflicts come first, then must-haves that are not verified, then the other gaps by weight.</small></div>
-<div><h3 id="fh">Your final decision</h3><select id="final" aria-labelledby="fh"></select><p id="final-p"></p><small id="final-n">You decide. It can differ from the recommendation.</small><label for="next">Reason and next step</label><textarea id="next" maxlength="600"></textarea><p id="next-p" class="ro"></p></div></div></section>
+<section class="rec" aria-live="polite"><h3>Screening recommendation <span class="tag">From the system</span></h3>
+<div class="verdict"><span id="ico" aria-hidden="true"></span><div id="dec"></div></div><p id="why"></p></section>
+<section aria-labelledby="cov-h"><h3 id="cov-h">Evidence coverage</h3><div class="bar" id="bar" role="img"></div>
+<table class="cov"><tbody id="cov"></tbody></table><p class="cap" id="cov-n" hidden></p><p class="cap">This chart represents evidence coverage, not vendor performance.</p></section>
+<section aria-labelledby="ask-h"><h3 id="ask-h">Priority questions</h3><ol class="qs" id="ask"></ol><p id="ask-0"></p>
+<details id="more"><summary>View all open questions</summary><ol class="qs" id="ask2"></ol></details>
+<p class="cap">Conflicts come first, then must-haves that are not verified, then the other gaps by weight.</p></section>
+<section class="mine" aria-labelledby="fh"><h3><span id="fh">My final decision</span> <span class="tag" id="fh-t"></span></h3><select id="final" aria-labelledby="fh"></select><p id="final-p"></p><p class="cap" id="final-n"></p><label for="next">Reason and next step</label><textarea id="next" maxlength="600"></textarea><p id="next-p" class="ro"></p></section></div></section>
 
 <section class="pilot" id="pilot" hidden><h2>Your decision and feedback</h2>
 <fieldset><legend>1. Based on your evaluation, what would you do next? <small>Required</small></legend><div class="opts" id="o-act"></div></fieldset>
@@ -190,7 +206,7 @@ input,textarea,select,td :is(input,textarea,select),#next,#manual{font-size:16px
 
 <script>
 {
-const $=i=>document.getElementById(i),S=['Supported','Partial','Unknown','Conflict'],COL={Supported:'--sup',Partial:'--par',Unknown:'--unk',Conflict:'--con'};
+const $=i=>document.getElementById(i),S=['Supported','Partial','Unknown','Conflict'],COL={Supported:'--f-sup',Partial:'--f-par',Unknown:'--f-unk',Conflict:'--f-con'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CR=[['Strategic fit',25,'Does the partner’s work match your product?'],['Market fit',20,'Has it served customers like yours?'],['Delivery capacity',20,'Who does the work, and when?'],['Credibility',15,'Who else confirms the claims?'],['Communication',10,'Which languages can the team use?'],['Sustainability',10,'Can it meet your client’s reporting and compliance needs?']];
 const EX=[['The case describes SAP implementation work.','Partial','Would you implement another vendor’s product with us?'],['The example concerns energy operations.','Partial','Can you share a comparable factory deployment in Vietnam?'],['The team reports testing and go-live support.','Partial','Who could provide on-site training for our pilot and when?'],['The account comes from the provider.','Partial','Could a customer confirm the team’s role, with permission?'],['No project language is specified.','Unknown','Who could coordinate in English and train users in Vietnamese?'],['No project sustainability criteria are given.','Unknown','Can you meet our client’s sustainability reporting needs?']];
@@ -202,6 +218,8 @@ const blank=()=>({rows:CR.map(c=>({w:c[1],e:'',s:'',q:'',same:'',src:'',src2:'',
 // The CMC Global cases share one source, which is the vendor's own account. "same" means a row uses the case source.
 const CASE='CMC Global, SAP S/4HANA energy case (September 29, 2025)',KIND=['Customer','Independent source','Vendor only'];
 const shared=()=>{const d=blank();d.rows.forEach(x=>x.same='1');return d};
+// Written for the read-only example. Every other case is explained by decide() from what the user enters.
+const EXWHY='CMC Global reports relevant SAP implementation experience. However, joint delivery capability and Vietnamese-language training remain unconfirmed.';
 const fresh={cmc:()=>{const d=shared();d.rows.forEach((x,i)=>[x.e,x.s,x.q]=EX[i]);
   // The example needs a partner who can implement the software and train factory staff in Vietnamese.
   d.rows[2].must=d.rows[4].must='1';d.act='Request additional information';d.next='Send one inquiry about joint delivery and training capacity. Keep the candidate off the shortlist until both are clear.';return d},practice:shared,mine:blank};
@@ -277,6 +295,7 @@ function decide(){
   if(is('Partial')||is('Unknown'))return['Contact for clarification',must+[is('Supported')?`Supported: ${names(x=>x.s==='Supported')}.`:'',is('Partial')?`Only partly covered: ${names(x=>x.s==='Partial')}.`:'',is('Unknown')?`No information yet: ${names(x=>x.s==='Unknown')}.`:'','These are gaps to ask about, not signs of weak ability.'].filter(Boolean).join(' ')];
   return['Ready for preliminary shortlisting','You entered evidence and a customer or independent source for all six criteria. This page has not verified them, so check the sources before you commit.'];
 }
+const html=(id,s)=>{const e=$(id);if(e.dataset.h!==s){e.dataset.h=s;e.innerHTML=s}};
 const put=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
 function mark(id,er,msg){
   const f=$(id),m=$(er);
@@ -303,17 +322,20 @@ function fields(){
   const need=v==='mine'&&!caseSrc()&&cur().rows.some(x=>x.same&&check(x).a);
   $('er-src').hidden=!need;if(need)$('m-src').setAttribute('aria-invalid','true');else $('m-src').removeAttribute('aria-invalid');
 }
+const recommend=()=>{const r=decide();return v==='cmc'?[r[0],EXWHY]:r};
+// Colour and icon for each recommendation. They describe the state of the evidence, not the vendor.
+const LOOK={'Assessment incomplete':['--soft','<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>'],'Review your inputs':['--con','<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],'Hold – conflicting evidence':['--con','<path d="M9 6v12M15 6v12"/>'],'Insufficient evidence':['--unk','<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.7v.5M12 17.5v.1"/>'],'Contact for clarification':['--par','<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/>'],'Ready for preliminary shortlisting':['--sup','<path d="M5 12.5l4.5 4.5L19 7.5"/>']};
+// Every open question in priority order: conflicts, must-haves that are not verified, then the other gaps by weight.
 function gaps(){
-  // 0 conflict, 1 must-have not verified, 2 other gap. Every conflict and must-have is listed; other gaps fill the list up to three.
   const rank=x=>x.s==='Conflict'?0:open(x)?1:2;
-  return cur().rows.map((x,i)=>({...x,i})).filter(x=>x.s&&x.s!=='Supported').sort((x,y)=>rank(x)-rank(y)||y.w-x.w||x.i-y.i).filter((x,n)=>n<3||rank(x)<2).map(x=>[CR[x.i][0],x.q.trim()||'write a question for this gap.',x.must]);
+  return cur().rows.map((x,i)=>({...x,i})).filter(x=>x.s&&x.s!=='Supported').sort((x,y)=>rank(x)-rank(y)||y.w-x.w||x.i-y.i).map((x,n)=>({n:String(n+1).padStart(2,'0'),name:CR[x.i][0],q:x.q.trim(),must:x.must,s:x.s}));
 }
-// Rows with missing fields count as "to fix", not under the status that was chosen.
+// Rows with missing fields count as "To fix", not under the status that was chosen.
 function tally(){
-  const r=cur().rows,g=[...S.map(k=>[k.toLowerCase(),x=>x.s===k&&!bad(x),COL[k]]),['to fix',bad],['not scored',x=>!x.s]];
-  return g.map(([n,f,col])=>({n,col,c:r.filter(f).length,w:r.filter(f).reduce((a,x)=>a+x.w,0)}));
+  const r=cur().rows,g=[...S.map(k=>[k,x=>x.s===k&&!bad(x),COL[k]]),['To fix',bad],['Unassessed',x=>!x.s,'--f-none']];
+  return g.map(([n,f,col])=>({n,col,c:r.filter(f).length,w:r.filter(f).reduce((a,x)=>a+x.w,0)})).filter((x,i)=>i<4||x.c);
 }
-const counts=()=>tally().filter((x,i)=>i<4||x.c).map(x=>`${x.c} ${x.n}`).join(', ');
+const amount=x=>`${x.c} ${x.c===1?'criterion':'criteria'}`;
 function assessed(){
   const r=cur().rows,n=r.filter(x=>x.s).length,f=r.filter(bad).length;
   put('prog',`${n} of 6 criteria assessed${f?`, ${f} to fix`:''}`);put('prog2',`${n} of 6 assessed`);
@@ -323,12 +345,19 @@ function assessed(){
 const autosize=!CSS.supports('field-sizing','content');
 function grow(){if(autosize)for(const a of document.querySelectorAll('textarea:not(#manual)'))if(a.offsetParent){a.style.height='auto';a.style.height=a.scrollHeight+2+'px'}}
 function summary(){
-  const c=cur(),[d,why]=decide(),T=tally(),tot=Math.max(100,total());
-  put('dec',d);put('why',why);put('cnt',counts());
-  $('bar').innerHTML=T.slice(0,5).map(x=>`<i ${x.col?'':'class="fix" '}style="width:${x.w/tot*100}%${x.col?`;background:var(${x.col})`:''}"></i>`).join('');
+  const c=cur(),[d,why]=recommend(),T=tally(),tot=Math.max(100,total()),[tone,icon]=LOOK[d];
+  put('dec',d);put('why',why);
+  html('ico',`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`);$('ico').style.background=`var(${tone})`;
+  const fill=x=>x.col?`style="background:var(${x.col})`:'class="fix" style="';
+  html('bar',T.filter(x=>x.w).map(x=>`<i ${fill(x)};width:${x.w/tot*100}%" title="${x.n}: ${amount(x)}, ${x.w}%"></i>`).join(''));
   $('bar').setAttribute('aria-label','Weight by status: '+T.filter(x=>x.c).map(x=>`${x.n} ${x.w}%`).join(', '));
-  const a=gaps();
-  $('ask').innerHTML=a.map(x=>`<li><b>${x[0]}${x[2]?' (must-have)':''}:</b> ${esc(x[1])}</li>`).join('')||`<li style="list-style:none;margin-left:-20px">${c.rows.every(x=>x.s)?'No open gaps. Confirm the scope and dates on the call.':'Your open questions will appear here.'}</li>`;
+  html('cov',T.map(x=>`<tr${x.c?'':' class="zero"'}><th scope="row"><i ${fill(x)}"></i>${x.n}</th><td>${amount(x)}</td><td>${x.w}%</td></tr>`).join(''));
+  $('cov-n').hidden=total()===100;put('cov-n',`Your weights add up to ${total()}%. Set them to 100% to read this chart correctly.`);
+  const a=gaps(),li=x=>`<li><b>${x.n}</b><div>${x.name}${x.must?' <span class="tag">Must-have</span>':''} <span class="st" data-s="${x.s}">${x.s}</span></div><p${x.q?'':' class="none"'}>${esc(x.q)||'No question written yet.'}</p></li>`;
+  html('ask',a.slice(0,3).map(li).join(''));html('ask2',a.slice(3).map(li).join(''));
+  $('more').hidden=a.length<4;$('ask').hidden=!a.length;$('ask-0').hidden=a.length>0;
+  put('ask-0',c.rows.every(x=>x.s)?'No open gaps. Confirm the scope and dates on the call.':'Your open questions will appear here.');
+  put('final-n',v==='cmc'?`This is the author’s own choice. The system’s result is “${d}”.`:`This is your own choice. The system’s result is “${d}”, and you can decide differently.`);
   $('wsum').hidden=v!=='mine'||total()===100;put('wsum',`The weights add up to ${total()}%. Change them to reach 100%.`);
   put('final-p',c.act||'Answer question 1 below.');put('next-p',c.next);
   put('title',title());
@@ -369,7 +398,7 @@ function draw(){
   $('goal').textContent=v==='practice'?'Read six facts, score six criteria and answer four short questions. Two are optional.':'Goal: Find a Vietnamese partner to implement a Taiwanese software product and train local manufacturing clients.';
   if(v==='cmc')$('src').innerHTML='Source: <a href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/" target="_blank" rel="noopener">CMC Global, SAP S/4HANA energy case (September 29, 2025)</a>. Company account only. This is an illustration, not an endorsement. Delivery capacity and Communication are must-haves here because the partner has to implement the software and train factory staff in Vietnamese.';else $('src').hidden=true;
   for(const k of['name','goal','src','date'])$('m-'+k).value=c[k];
-  $('next').value=c.next;$('final').innerHTML='<option value="">Choose</option>'+opt(ASK.act,c.act);const ro=v==='cmc';$('final').hidden=v!=='mine';$('final-p').hidden=v==='mine';$('next').hidden=$('reset').hidden=$('final-n').hidden=ro;$('next-p').hidden=$('cta').hidden=!ro;$('fh').textContent=ro?'The author’s final decision':'Your final decision';
+  $('next').value=c.next;$('final').innerHTML='<option value="">Choose</option>'+opt(ASK.act,c.act);const ro=v==='cmc';$('final').hidden=v!=='mine';$('final-p').hidden=v==='mine';$('next').hidden=$('reset').hidden=ro;$('next-p').hidden=$('cta').hidden=!ro;$('fh-t').textContent=ro?'From the author':'From you';$('more').open=false;
   $('mode').innerHTML=ro?'<span class="tag">Read only</span> This is the author’s worked example.':'Fill in the outlined boxes. Plain text is for reference.';$('improve').value=c.improve;for(const k in ASK)for(const x of document.getElementsByName(k))x.checked=x.value===c[k];
   $('copy').textContent=v==='practice'?'Copy my answers':'Copy scorecard';$('mwrap').hidden=true;$('reset').textContent=undo?.v===v?'Undo reset':'Reset this case';
   $('restore').hidden=v!=='mine';$('w-msg').textContent='';
@@ -379,9 +408,9 @@ function draw(){
 function text(){
   const c=cur(),o=[v==='practice'?'VN–TW Partnership Radar, Prototype 03: Try the Scorecard, CMC Global':title()];
   if(v==='mine'){if(c.goal)o.push('Need: '+c.goal);if(c.src)o.push('Source: '+c.src+(c.date?' ('+c.date+')':''))}
-  const[d,why]=decide();
-  o.push('','System recommendation: '+d,'Why: '+why,'Evidence status: '+counts());
-  if(v!=='practice')o.push('Final decision by the user: '+(c.act||'not chosen'));
+  const[d,why]=recommend();
+  o.push('','Screening recommendation (system): '+d,'Why: '+why,'','Evidence coverage, not vendor performance:',...tally().map(x=>`  ${x.n}: ${amount(x)} – ${x.w}%`),'');
+  if(v!=='practice')o.push((v==='cmc'?'Final decision by the author: ':'My final decision: ')+(c.act||'not chosen'));
   o.push('Reason and next step: '+(c.next.trim()||'none written'),'');
   c.rows.forEach((x,i)=>{
     o.push(`${CR[i][0]} (${x.w}%${x.must?', must-have':''}): ${x.s||'Not scored'}`,'  Evidence: '+(x.e.trim()||'none written'));
@@ -391,9 +420,10 @@ function text(){
     o.push('  Question: '+(x.q.trim()||'none written'));
     for(const m of Object.values(check(x)))o.push('  To fix: '+m);
   });
-  const g=gaps();if(g.length)o.push('','Ask first:',...g.map((x,i)=>`${i+1}. ${x[0]}${x[2]?' (must-have)':''}: ${x[1]}`));
+  const g=gaps().map(x=>`${x.n} ${x.name} (${x.s}${x.must?', must-have':''}): ${x.q||'no question written yet'}`);
+  if(g.length)o.push('','Priority questions:',...g.slice(0,3));if(g.length>3)o.push('Other open questions:',...g.slice(3));
   o.push('','Weights prioritize verification questions. They do not represent an overall vendor quality score.','Evidence and sources are as entered by the user. The page has not verified them.');
-  if(v==='practice')o.push('','1. Final decision by the user: '+c.act,`2. Usefulness: ${c.rate} of 5 (${RATE[c.rate-1]})`,'3. What could be improved: '+(c.improve.trim()||'nothing written'),'4. Would use on a real business lead: '+(c.use||'not answered'),'','Pilot link used: '+(pilot?'Yes':'No'),'View Example opened before copying: '+(seen?'Yes':'No'));
+  if(v==='practice')o.push('','1. My final decision: '+c.act,`2. Usefulness: ${c.rate} of 5 (${RATE[c.rate-1]})`,'3. What could be improved: '+(c.improve.trim()||'nothing written'),'4. Would use on a real business lead: '+(c.use||'not answered'),'','Pilot link used: '+(pilot?'Yes':'No'),'View Example opened before copying: '+(seen?'Yes':'No'));
   return o.join('\n');
 }
 function route(){v=HASH[location.hash]||(viaPilot?'practice':'cmc');if(v==='cmc'&&locked()){v='practice';history.replaceState(null,'','#practice')}draw()}

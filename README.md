@@ -20,7 +20,7 @@ The page never sends what you type. It saves your entries only in your own brows
 
 The page tests these rules in order and shows the first one that applies.
 
-| Situation | System recommendation |
+| Situation | Screening recommendation |
 |---|---|
 | A criterion has no status | Assessment incomplete |
 | Weights do not total 100%, or a required field is empty or invalid | Review your inputs |
@@ -42,7 +42,7 @@ The page checks that fields are filled in. It does not verify the evidence, and 
 
 Weights prioritize verification questions. They do not represent an overall vendor quality score. The defaults are the author's suggestion for a cross-border software project and have not been confirmed by empirical research.
 
-"Ask first" lists questions in this order:
+"Priority questions" shows up to three questions in this order, and "View all open questions" shows the rest:
 
 1. Conflicting evidence
 2. Must-have requirements that are not verified
