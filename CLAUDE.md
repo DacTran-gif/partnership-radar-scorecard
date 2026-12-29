@@ -17,13 +17,13 @@
 7. Ưu tiên HTML, CSS và JavaScript thuần, giữ cấu trúc đơn giản và dễ bảo trì.
 8. Đảm bảo trải nghiệm responsive trên desktop, tablet và mobile.
 9. Không biến công cụ thành hệ thống chấm điểm chất lượng doanh nghiệp. Trọng số chỉ dùng để ưu tiên các vấn đề cần xác minh.
-10. Cập nhật tên phiên bản thành Prototype 03 sau khi hoàn tất các thay đổi.
+10. Tên phiên bản hiện tại là Prototype 03.1. Khi đổi phiên bản, cập nhật Header, phần About, hằng số `TOOL` trong `index.html`, README và tệp này.
 
 ## Mã nguồn
 
 Toàn bộ website nằm trong `index.html`, không có bước build. Mở file bằng trình duyệt để chạy.
 
-Phiên bản hiện tại: Prototype 03. Tên tab hiển thị và hash (giữ nguyên hash để không hỏng liên kết đã chia sẻ):
+Phiên bản hiện tại: Prototype 03.1. Tên tab hiển thị và hash (giữ nguyên hash để không hỏng liên kết đã chia sẻ):
 
 - View Example (Public Example): `#cmc-global`, chỉ đọc
 - Try the Scorecard (Practice Case): `#practice`, link pilot `?pilot`

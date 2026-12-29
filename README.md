@@ -1,6 +1,6 @@
 # VN–TW Partnership Radar
 
-Prototype 03. [Open the scorecard](https://dactran-gif.github.io/partnership-radar-scorecard/).
+Prototype 03.1. [Open the scorecard](https://dactran-gif.github.io/partnership-radar-scorecard/).
 
 A partner screening scorecard for Taiwanese software firms exploring Vietnam. Score a candidate on six weighted criteria, mark each as Supported, Partial, Unknown or Conflict, and get a system recommendation and a ranked list of questions for the first call. The final decision stays with the user.
 
@@ -34,11 +34,11 @@ A source without a URL, such as a call or interview, is identified by its name, 
 
 ## Export
 
-- **Export CSV** downloads one line per criterion in UTF-8 for Excel, Google Sheets and Notion. Several sources share a cell, separated by ` | `, in the same order in every source column. Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so that a spreadsheet does not run it as a formula.
+- **Export CSV** downloads one line per criterion in UTF-8 for Excel, Google Sheets and Notion. Several sources share a cell, separated by ` | `, in the same order in every source column. Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so that a spreadsheet does not run it as a formula. Short answers that a spreadsheet would change, such as `1/2`, `007` or `30%`, get one too.
 - The CSV column **Input to fix** repeats the messages shown on the page. **Copy for Notion** and **Copy scorecard** list them too.
 - **Copy for Notion** copies the scorecard as Markdown.
 - **Copy scorecard** copies plain text.
-- An unfinished scorecard can be saved as a draft or exported. Every export then says **Incomplete assessment**. In the CSV this is the last column, **Assessment status**.
+- An unfinished scorecard can be saved as a draft or exported. Every export then says **Incomplete assessment**. In the CSV this is the column **Assessment status**. Every export also names the tool version. In the CSV that is the last column, **Tool version**.
 
 If Excel shows the whole file in one column, import it with **Data > From Text/CSV** and choose the comma as the delimiter.
 
