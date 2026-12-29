@@ -1,1 +1,19 @@
-# partnership-radar-scorecard
+# Partnership Radar scorecard
+
+A partner screening scorecard for Taiwanese software firms exploring Vietnam. Score a candidate on six weighted criteria, mark each as Supported, Partial, Unknown or Conflict, and get a next step and a ranked list of questions for the first call.
+
+## Open it
+
+Download `index.html` and open it in a browser. There is nothing to install or build.
+
+## What is inside
+
+- **Public example**: a worked CMC Global case based on a published case study.
+- **Practice case**: the same facts with a blank scorecard to fill in.
+- **My candidate**: a blank scorecard with weights you can change.
+
+The page does not send or save what you type. Use the copy button to keep your answers before closing it. Fonts load from Google Fonts.
+
+## About
+
+Built by Tran Dang Minh Dac, a Global MBA student at Tunghai University, with AI assistance, for the VN-TW B2B Growth & Partnership Radar. It is independent of CMC Global and does not endorse or rate any company.

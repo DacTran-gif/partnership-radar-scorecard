@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partnership Radar scorecard</title>
+<meta name="claude:search" content="A partner screening scorecard for Taiwanese software firms exploring Vietnam. A person scores a candidate on six weighted criteria, marks each as supported, partial, unknown or conflict, and gets a next step and a ranked list of questions for the first call. It has a worked CMC Global example, a blank practice case and a blank scorecard. Also known as a vendor evaluation matrix or partner checklist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4ee,#0e1d21);--ink:light-dark(#16323a,#e8eeea);--soft:light-dark(#4d646a,#a9bcbd);--panel:light-dark(#fff,#152a2f);--line:light-dark(#c9d3d0,#34505a);--deep:light-dark(#163a41,#24545d);--mint:light-dark(#d8e9e2,#1c3f3d);--link:light-dark(#0f665f,#7fd1c0);
+--sup:light-dark(#1f7a4d,#5cc58f);--par:light-dark(#3a6ea5,#85b4e6);--unk:light-dark(#b8691b,#eba65c);--con:light-dark(#b3322c,#f08a82)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1320px;margin:auto;padding-inline:clamp(16px,3vw,40px)}
+h1,h2{font-family:"Noto Serif",Georgia,serif;line-height:1.12;margin:0}h1{font-size:clamp(28px,3.1vw,40px)}h2{font-size:20px}
+h3{font-size:14px;margin:0 0 4px;color:var(--link)}p{margin:0}a{color:var(--link)}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:7px 9px}
+textarea{resize:vertical;display:block;line-height:1.35}
+button,.tabs a{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 16px;font-weight:600;cursor:pointer}
+button.main{background:var(--deep);border-color:var(--deep);color:#fff}
+:focus-visible{outline:3px solid var(--unk);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:760px){input,textarea,select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+header .w{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:12px}
+header{border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:11px;align-items:center;font-weight:700}.brand span{font-weight:500;color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs a{display:flex;align-items:center;text-decoration:none;color:var(--ink);padding:0 14px}
+.tabs a[aria-current]{background:var(--deep);border-color:var(--deep);color:#fff}
+</style>
+<header><div class="w">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#163a41"/><circle cx="14" cy="14" r="8.5" fill="none" stroke="#86cdb6" stroke-width="2"/><circle cx="14" cy="14" r="3" fill="#f0a96b"/></svg><div>VN-TW Partnership Radar <span>Prototype 02</span></div></div>
+<nav class="tabs" aria-label="Cases"><a href="#cmc-global" data-v="cmc">Public example</a><a href="#practice" data-v="practice">Practice case</a><a href="#my-candidate" data-v="mine">My candidate</a></nav>
+</div></header>
+
+<style>
+.top{padding-block:16px 12px}.top p{margin-top:5px;max-width:110ch}.top .g{color:var(--soft);font-size:16px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}.meta label{font-weight:600;font-size:14px}.meta input{font-weight:400;min-height:44px;margin-top:3px}
+.facts{background:var(--mint);border-radius:8px;padding:16px 18px;margin-bottom:14px}.facts ul{margin:8px 0;padding-left:20px;columns:2;column-gap:36px}.facts li{break-inside:avoid;margin-bottom:5px}
+@media(max-width:760px){.facts ul{columns:1}}
+</style>
+<main class="w">
+<section class="top"><h1 id="title">Should we contact CMC Global?</h1><p class="g" id="goal"></p><p id="src"></p>
+<div class="meta" id="meta" hidden>
+<label>Candidate<input id="m-name" placeholder="Company name" maxlength="80"></label>
+<label>What you need from a partner<input id="m-goal" placeholder="For example, install our product and train users" maxlength="160"></label>
+<label>Main source<input id="m-src" placeholder="Page, report or event" maxlength="200"></label>
+<label>Source date<input id="m-date" placeholder="For example, March 2026" maxlength="40"></label></div></section>
+
+<section class="facts" id="facts" hidden><h2>What the vendor reports</h2><ul>
+<li>CMC Global published the case on September 29, 2025.</li>
+<li>The project standardized SAP S/4HANA for an unnamed client in energy operations.</li>
+<li>The current phase covers sales order processing and changes to the SAP GUI and Fiori screens.</li>
+<li>The team wrote requirements and specifications, then adapted the client’s own code.</li>
+<li>It ran user acceptance testing and supported the launch.</li>
+<li>It reports a 30% cost saving and no critical defects. The page has no customer quote.</li></ul>
+<p>Goal for this exercise: find a Vietnamese partner to install a Taiwanese software product and train factory staff. Read the <a href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/" target="_blank" rel="noopener">full case</a>, then fill in the scorecard. My own answers are on the Public example tab, so try yours first.</p></section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--panel)}
+th{background:var(--deep);color:#fff;text-align:left;font-size:14px;padding:9px 12px}
+td{border-bottom:1px solid var(--line);padding:6px 12px;vertical-align:middle}
+td.n{font-weight:600}td.n small{display:block;font-weight:400;font-size:13px;color:var(--soft);line-height:1.3}
+td.wt{white-space:nowrap}td.wt input{width:68px;display:inline-block}
+td textarea{height:48px;font-size:14px;padding:4px 8px}
+td select{min-height:40px;font-weight:600;font-size:14px}
+select[data-s=Supported]{color:var(--sup);background:color-mix(in srgb,var(--sup) 12%,var(--panel))}select[data-s=Partial]{color:var(--par);background:color-mix(in srgb,var(--par) 12%,var(--panel))}select[data-s=Unknown]{color:var(--unk);background:color-mix(in srgb,var(--unk) 14%,var(--panel))}select[data-s=Conflict]{color:var(--con);background:color-mix(in srgb,var(--con) 12%,var(--panel))}
+option{color:var(--ink);background:var(--panel)}
+@media(max-width:760px){.stack,.stack tbody{display:block}.stack thead,.stack colgroup{display:none}.stack tr{display:grid;padding-block:10px}.stack td{border:0;padding:4px 12px}.stack tr{border-bottom:1px solid var(--line)}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}.stack td.n::before{display:none}.stack td.n{font-size:17px}td textarea{height:72px;font-size:16px}}
+</style>
+<table class="stack"><colgroup><col style="width:16%"><col style="width:7%"><col style="width:27%"><col style="width:12%"><col></colgroup><thead><tr><th>Criterion</th><th>Weight</th><th>What the evidence says</th><th>Status</th><th>Question for the first call</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="wsum" role="status" hidden style="padding:8px 12px;font-weight:600"></p>
+
+<style>
+.out{display:grid;grid-template-columns:.85fr 1.6fr 1.05fr;margin-top:12px;background:var(--panel);border-radius:8px;overflow:hidden}.out>div{padding:12px 18px}.out>div:first-child{background:var(--mint)}
+#dec{font-size:21px;font-weight:700;line-height:1.2}.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:9px 0 5px}.bar i{display:block}
+.out ol{margin:0;padding-left:20px;font-size:14px}.out li{margin-bottom:3px}.out ol b{font-weight:600}.out small{font-size:13px;color:var(--soft)}
+#next{height:72px;font-size:14px}
+@media(max-width:900px){.out{grid-template-columns:1fr}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:12px}.acts div{display:flex;gap:8px;flex-wrap:wrap}.acts p{font-size:13px;color:var(--soft);max-width:75ch}
+</style>
+<section class="out" aria-live="polite">
+<div><h3>Screening decision</h3><div id="dec"></div><div class="bar" id="bar" role="img"></div><small id="cnt"></small></div>
+<div><h3>Ask first, by weight</h3><ol id="ask"></ol></div>
+<div><h3><label for="next">My next step and reason</label></h3><textarea id="next" maxlength="600"></textarea></div></section>
+
+<style>
+.pilot{background:var(--deep);color:#fff;border-radius:8px;padding:20px 22px;margin-top:14px}.pilot fieldset{border:0;padding:0;margin:0}.pilot legend{font:700 24px/1.2 "Noto Serif",Georgia,serif;padding:0;margin-bottom:10px}
+.pilot .yn{display:flex;gap:10px}.pilot .yn label{display:flex;gap:9px;align-items:center;min-height:44px;padding:0 20px;border:1px solid #ffffff80;border-radius:6px;font-weight:600;cursor:pointer}.pilot .yn input{width:18px;height:18px;margin:0;accent-color:#f0a96b}
+.pilot .t{display:block;margin:14px 0 12px;font-weight:600}.pilot textarea{color:var(--ink);font-weight:400;height:72px;margin-top:4px}.pilot p{margin-top:8px;max-width:75ch}
+#manual{height:180px;margin-top:10px;font-size:14px}
+</style>
+<section class="pilot" id="pilot" hidden><fieldset><legend>Would you use this on a real lead?</legend><div class="yn"><label><input type="radio" name="use" id="u-yes" value="Yes">Yes</label><label><input type="radio" name="use" id="u-no" value="No">No</label></div></fieldset>
+<label class="t">What was unclear or missing?<textarea id="unclear" maxlength="800"></textarea></label>
+<p>This page sends nothing. Press “Copy my answers”, then paste them into your LinkedIn reply to me. Please leave out private company records.</p></section>
+<section class="acts"><p id="note"></p><div><button id="reset" type="button">Reset this case</button><button id="copy" class="main" type="button">Copy scorecard</button></div></section>
+<div id="mwrap" hidden><label for="manual">Your browser blocked copying. Select this text and copy it.</label><textarea id="manual" readonly></textarea></div>
+
+<style>
+.how{border-top:1px solid var(--line);margin-top:10px;padding-block:24px 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px 44px}.how h2{margin-bottom:10px}.how ol,.how dl{margin:0;padding-left:20px}.how dl{padding:0;display:grid;grid-template-columns:96px 1fr;gap:6px 12px}.how dt{font-weight:700}.how dd{margin:0}.how li{margin-bottom:5px}
+</style>
+<section class="how"><div><h2>How to use the scorecard</h2><ol><li>Write what a dated source says about each criterion.</li><li>Choose a status. Use Unknown when no source covers it.</li><li>Write one question that would settle the gap.</li><li>Start the call with the questions at the top of “Ask first”.</li></ol></div>
+<div><h2>What each status means</h2><dl><dt style="color:var(--sup)">Supported</dt><dd>A customer or independent source confirms it.</dd><dt style="color:var(--par)">Partial</dt><dd>Only the vendor says it, or it covers part of the need.</dd><dt style="color:var(--unk)">Unknown</dt><dd>No source you have read covers it.</dd><dt style="color:var(--con)">Conflict</dt><dd>Two sources disagree.</dd></dl></div>
+<div><h2>About this prototype</h2><p>Tran Dang Minh Dac, a Global MBA student at Tunghai University, built it with AI assistance for the VN-TW B2B Growth &amp; Partnership Radar. It is independent of CMC Global and does not endorse or rate any company. The CMC Global case was last checked on December 29, 2026.</p></div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),S=['Supported','Partial','Unknown','Conflict'],COL={Supported:'--sup',Partial:'--par',Unknown:'--unk',Conflict:'--con'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CR=[['Strategic fit',25,'Does the partner’s work match your product?'],['Market fit',20,'Has it served customers like yours?'],['Delivery capacity',20,'Who does the work, and when?'],['Credibility',15,'Who else confirms the claims?'],['Communication',10,'Which languages can the team use?'],['Sustainability',10,'Can it meet client reporting needs?']];
+const EX=[['The case describes SAP implementation work.','Partial','Would you implement another vendor’s product with us?'],['The example concerns energy operations.','Partial','Can you share a comparable factory deployment in Vietnam?'],['The team reports testing and go-live support.','Partial','Who could provide on-site training for our pilot and when?'],['The account comes from the provider.','Partial','Could a customer confirm the team’s role, with permission?'],['No project language is specified.','Unknown','Who could coordinate in English and train users in Vietnamese?'],['No project sustainability criteria are given.','Unknown','Can you meet our client’s sustainability reporting needs?']];
+const blank=()=>({rows:CR.map(c=>({w:c[1],e:'',s:'',q:''})),next:'',use:'',unclear:'',name:'',goal:'',src:'',date:''});
+const fresh={cmc:()=>({...blank(),rows:CR.map((c,i)=>({w:c[1],e:EX[i][0],s:EX[i][1],q:EX[i][2]})),next:'Send one inquiry about joint delivery and training capacity. Keep the candidate off the shortlist until both are clear.'}),practice:blank,mine:blank};
+const HASH={'#cmc-global':'cmc','#practice':'practice','#my-candidate':'mine'};
+let st={cmc:fresh.cmc(),practice:blank(),mine:blank()},v='cmc',undo=null;
+const cur=()=>st[v];
+const title=()=>v==='cmc'?'Should we contact CMC Global?':v==='practice'?'Score CMC Global yourself':cur().name.trim()?`Should we contact ${cur().name.trim()}?`:'Should we contact this candidate?';
+
+function decide(r){
+  const n=k=>r.filter(x=>x.s===k).length,left=n('');
+  if(left===6)return'Start scoring';
+  if(left)return`${left} ${left===1?'criterion':'criteria'} left to score`;
+  if(n('Conflict'))return'Hold until sources agree';
+  if(n('Partial')||n('Unknown'))return'Clarify before shortlisting';
+  return'Ready to shortlist';
+}
+function summary(){
+  const r=cur().rows,tot=r.reduce((a,x)=>a+x.w,0)||1,sum=k=>r.filter(x=>x.s===k).reduce((a,x)=>a+x.w,0);
+  $('dec').textContent=decide(r);
+  $('bar').innerHTML=S.map(k=>`<i style="width:${sum(k)/tot*100}%;background:var(${COL[k]})"></i>`).join('');
+  const c=S.map(k=>`${r.filter(x=>x.s===k).length} ${k.toLowerCase()}`).join(', ');
+  $('bar').setAttribute('aria-label','Share of weight by status');$('cnt').textContent=c;
+  const rank={Conflict:0,Unknown:1,Partial:1},a=r.map((x,i)=>({...x,i})).filter(x=>x.s&&x.s!=='Supported').sort((x,y)=>rank[x.s]-rank[y.s]||y.w-x.w||x.i-y.i).slice(0,3);
+  $('ask').innerHTML=a.map(x=>`<li><b>${CR[x.i][0]}:</b> ${esc(x.q.trim()||'write a question for this gap.')}</li>`).join('');
+  if(!a.length)$('ask').innerHTML=`<li style="list-style:none;margin-left:-20px">${r.every(x=>x.s)?'No open gaps. Confirm the scope and dates on the call.':'Your open questions will appear here.'}</li>`;
+  const t=r.reduce((q,x)=>q+x.w,0);$('wsum').hidden=v!=='mine'||t===100;$('wsum').textContent=`The weights add up to ${t}%. Change them to reach 100%.`;
+  $('title').textContent=title();
+}
+function draw(){
+  const c=cur();
+  document.querySelectorAll('.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('rows').innerHTML=c.rows.map((x,i)=>`<tr><td class="n">${CR[i][0]}${v==='cmc'?'':`<small>${CR[i][2]}</small>`}</td><td class="wt">${v==='mine'?`<input type="number" min="0" max="100" id="w${i}" data-k="w" data-i="${i}" value="${x.w}" aria-label="Weight for ${CR[i][0]}">`:x.w}%</td><td><textarea id="e${i}" data-k="e" data-i="${i}" maxlength="400" aria-label="Evidence for ${CR[i][0]}">${esc(x.e)}</textarea></td><td><select id="s${i}" data-k="s" data-i="${i}" data-s="${x.s}" aria-label="Status of ${CR[i][0]}"><option value="">Choose</option>${S.map(k=>`<option${k===x.s?' selected':''}>${k}</option>`).join('')}</select></td><td><textarea id="q${i}" data-k="q" data-i="${i}" maxlength="400" aria-label="Question about ${CR[i][0]}">${esc(x.q)}</textarea></td></tr>`).join('');
+  $('goal').hidden=$('src').hidden=v==='mine';$('meta').hidden=v!=='mine';$('facts').hidden=$('pilot').hidden=v!=='practice';
+  $('goal').textContent=v==='practice'?'Read six facts, score six criteria and answer one question.':'Goal: Find a Vietnamese partner to implement a Taiwanese software product and train local manufacturing clients.';
+  if(v==='cmc')$('src').innerHTML='Source: <a href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/" target="_blank" rel="noopener">CMC Global, SAP S/4HANA energy case (September 29, 2025)</a>. Company account only. This is an illustration, not an endorsement.';else $('src').hidden=true;
+  for(const k of['name','goal','src','date'])$('m-'+k).value=c[k];
+  $('next').value=c.next;$('unclear').value=c.unclear;$('u-yes').checked=c.use==='Yes';$('u-no').checked=c.use==='No';
+  $('copy').textContent=v==='practice'?'Copy my answers':'Copy scorecard';$('mwrap').hidden=true;$('reset').textContent=undo?.v===v?'Undo reset':'Reset this case';
+  $('note').textContent='Weights guide attention and do not rate a company. Nothing you type is sent or saved after you close the page.';
+  summary();
+}
+function text(){
+  const c=cur(),o=[title()];
+  if(v==='mine'){if(c.goal)o.push('Need: '+c.goal);if(c.src)o.push('Source: '+c.src+(c.date?' ('+c.date+')':''))}
+  o.push('Decision: '+decide(c.rows),'');
+  c.rows.forEach((x,i)=>o.push(`${CR[i][0]} (${x.w}%): ${x.s||'Not scored'}`,'  Evidence: '+(x.e||'none written'),'  Question: '+(x.q||'none written')));
+  o.push('','Next step: '+(c.next||'none written'));
+  if(v==='practice')o.push('','Would you use this on a real lead? '+(c.use||'Not answered'),'Unclear or missing: '+(c.unclear||'nothing written'));
+  return o.join('\n');
+}
+function route(){v=HASH[location.hash]||'cmc';draw()}
+document.addEventListener('input',e=>{
+  const t=e.target,c=cur(),k=t.dataset?.k;
+  if(k){const r=c.rows[t.dataset.i];r[k]=k==='w'?Math.min(100,Math.max(0,Math.round(+t.value||0))):t.value;if(k==='s')t.dataset.s=t.value}
+  else if(t.id.startsWith('m-'))c[t.id.slice(2)]=t.value;
+  else if(t.id==='next'||t.id==='unclear')c[t.id]=t.value;
+  else if(t.name==='use')c.use=t.value;
+  else return;
+  undo=null;$('reset').textContent='Reset this case';summary();
+});
+$('reset').addEventListener('click',()=>{if(undo?.v===v){st[v]=undo.d;undo=null}else{undo={v,d:st[v]};st[v]=fresh[v]()}draw()});
+$('copy').addEventListener('click',async()=>{
+  const b=$('copy'),l=b.textContent,s=text();
+  try{await navigator.clipboard.writeText(s);b.textContent='Copied';setTimeout(()=>{if(b.textContent==='Copied')b.textContent=l},1800)}
+  catch{$('mwrap').hidden=false;$('manual').value=s;$('manual').focus();$('manual').select()}
+});
+addEventListener('hashchange',()=>{undo=null;route();scrollTo(0,0)});
+const start=d=>{if(d?.st?.cmc?.rows&&d.st.practice&&d.st.mine)st=d.st;route()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
