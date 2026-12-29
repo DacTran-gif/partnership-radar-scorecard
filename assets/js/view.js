@@ -258,6 +258,7 @@ function missing() {
   for (const [k, n] of [
     ['act', 1],
     ['rate', 2],
+    ['use', 4],
   ])
     if (!c[k]) m.push(['answer question ' + n, document.querySelector(`[name=${k}]`)]);
   return m;

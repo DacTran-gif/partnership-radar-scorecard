@@ -67,7 +67,7 @@ function text() {
       '1. My final decision: ' + c.act,
       `2. Usefulness: ${c.rate} of 5 (${RATE[c.rate - 1]})`,
       '3. What could be improved: ' + (c.improve.trim() || 'nothing written'),
-      '4. Would use on a real business lead: ' + (c.use || 'not answered'),
+      '4. Would use on a real business lead: ' + c.use,
       '',
       'Pilot link used: ' + (viaPilot ? 'Yes' : 'No'),
       'View Example opened during this visit: ' + (seen ? 'Yes' : 'No'),

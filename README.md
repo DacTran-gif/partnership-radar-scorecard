@@ -30,7 +30,7 @@ The scripts are plain files without modules, so the page also works when opened 
 ## What is inside
 
 - **View Example**: a read-only CMC Global case based on a published case study.
-- **Try the Scorecard**: the same facts with a blank scorecard to fill in, followed by four short questions. Two are optional.
+- **Try the Scorecard**: the same facts with a blank scorecard to fill in, followed by four short questions. Only question 3 is optional.
 - **Evaluate a Partner**: a blank scorecard where you can change the weights and mark must-have requirements. **Prepare the first call** adds two optional notes: what you can offer and what the partner may want. They appear in the draft and the exports and never change the recommendation.
 
 ## Finding your way
@@ -116,7 +116,7 @@ The prototype applies ideas from the course Marketing Strategy in the Digital Ag
 
 ## Pilot link
 
-Add `?pilot` to the page address to open Try the Scorecard directly. View Example stays hidden until the participant scores all six criteria with their required fields, answers questions 1 and 2, and copies the answers. Participants then paste the copied text into a LinkedIn message.
+Add `?pilot` to the page address to open Try the Scorecard directly. View Example stays hidden until the participant scores all six criteria with their required fields, answers questions 1, 2 and 4, and copies the answers. Participants then paste the copied text into a LinkedIn message.
 
 ## About
 
