@@ -12,7 +12,7 @@ Download `index.html` and open it in a browser. There is nothing to install or b
 - **Practice case**: the same facts with a blank scorecard to fill in.
 - **My candidate**: a blank scorecard with weights you can change.
 
-The page does not send or save what you type. Use the copy button to keep your answers before closing it. Fonts load from Google Fonts.
+The page never sends what you type. It saves your entries only in your own browser, and **Reset this case** clears them. Fonts load from Google Fonts.
 
 ## About
 

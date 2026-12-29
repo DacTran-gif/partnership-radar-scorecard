@@ -66,10 +66,13 @@ td{border-bottom:1px solid var(--line);padding:6px 12px;vertical-align:middle}
 td.n{font-weight:600}td.n small{display:block;font-weight:400;font-size:13px;color:var(--soft);line-height:1.3}
 td.wt{white-space:nowrap}td.wt input{width:68px;display:inline-block}
 td textarea{height:48px;font-size:14px;padding:4px 8px}
-td select{min-height:40px;font-weight:600;font-size:14px}
+td select{min-width:128px;min-height:40px;font-weight:600;font-size:14px}
 select[data-s=Supported]{color:var(--sup);background:color-mix(in srgb,var(--sup) 12%,var(--panel))}select[data-s=Partial]{color:var(--par);background:color-mix(in srgb,var(--par) 12%,var(--panel))}select[data-s=Unknown]{color:var(--unk);background:color-mix(in srgb,var(--unk) 14%,var(--panel))}select[data-s=Conflict]{color:var(--con);background:color-mix(in srgb,var(--con) 12%,var(--panel))}
 option{color:var(--ink);background:var(--panel)}
-@media(max-width:760px){.stack,.stack tbody{display:block}.stack thead,.stack colgroup{display:none}.stack tr{display:grid;padding-block:10px}.stack td{border:0;padding:4px 12px}.stack tr{border-bottom:1px solid var(--line)}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}.stack td.n::before{display:none}.stack td.n{font-size:17px}td textarea{height:72px;font-size:16px}}
+@supports(field-sizing:content){td textarea{field-sizing:content;height:auto;min-height:48px}}
+@media(max-width:900px){.stack,.stack tbody{display:block}.stack thead,.stack colgroup{display:none}.stack tr{display:grid;padding-block:10px}.stack td{border:0;padding:4px 12px}.stack tr{border-bottom:1px solid var(--line)}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}.stack td.n::before{display:none}.stack td.n{font-size:17px}td textarea{height:72px;min-height:72px;font-size:16px}
+@supports(field-sizing:content){td textarea{height:auto}}}
+@media(min-width:600px) and (max-width:900px){.stack tr{grid-template-columns:1fr 152px 1fr}.stack td.n{grid-column:1/3}}
 </style>
 <table class="stack"><colgroup><col style="width:16%"><col style="width:7%"><col style="width:27%"><col style="width:12%"><col></colgroup><thead><tr><th>Criterion</th><th>Weight</th><th>What the evidence says</th><th>Status</th><th>Question for the first call</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="wsum" role="status" hidden style="padding:8px 12px;font-weight:600"></p>
@@ -79,6 +82,7 @@ option{color:var(--ink);background:var(--panel)}
 #dec{font-size:21px;font-weight:700;line-height:1.2}.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:9px 0 5px}.bar i{display:block}
 .out ol{margin:0;padding-left:20px;font-size:14px}.out li{margin-bottom:3px}.out ol b{font-weight:600}.out small{font-size:13px;color:var(--soft)}
 #next{height:72px;font-size:14px}
+@supports(field-sizing:content){#next{field-sizing:content;height:auto;min-height:72px}}
 @media(max-width:900px){.out{grid-template-columns:1fr}}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:12px}.acts div{display:flex;gap:8px;flex-wrap:wrap}.acts p{font-size:13px;color:var(--soft);max-width:75ch}
 </style>
@@ -116,7 +120,25 @@ const EX=[['The case describes SAP implementation work.','Partial','Would you im
 const blank=()=>({rows:CR.map(c=>({w:c[1],e:'',s:'',q:''})),next:'',use:'',unclear:'',name:'',goal:'',src:'',date:''});
 const fresh={cmc:()=>({...blank(),rows:CR.map((c,i)=>({w:c[1],e:EX[i][0],s:EX[i][1],q:EX[i][2]})),next:'Send one inquiry about joint delivery and training capacity. Keep the candidate off the shortlist until both are clear.'}),practice:blank,mine:blank};
 const HASH={'#cmc-global':'cmc','#practice':'practice','#my-candidate':'mine'};
-let st={cmc:fresh.cmc(),practice:blank(),mine:blank()},v='cmc',undo=null;
+// Each case is saved under its own key in this browser only. An untouched or reset case has no key.
+const KEY='partnership-radar:';
+const clampW=x=>Math.min(100,Math.max(0,Math.round(+x||0)));
+let canSave=true;try{localStorage.setItem(KEY+'test','1');localStorage.removeItem(KEY+'test')}catch{canSave=false}
+function load(k){
+  const d=fresh[k]();
+  try{
+    const o=JSON.parse(localStorage.getItem(KEY+k));
+    if(o?.rows?.length!==CR.length)return d;
+    const str=x=>typeof x==='string'?x:'';
+    for(const f in d)if(f!=='rows')d[f]=str(o[f]);
+    d.rows=o.rows.map((x,i)=>({w:k==='mine'?clampW(x.w):CR[i][1],e:str(x.e),s:S.includes(x.s)?x.s:'',q:str(x.q)}));
+    return d;
+  }catch{return fresh[k]()}
+}
+function save(){try{localStorage.setItem(KEY+v,JSON.stringify(cur()))}catch{canSave=false;note()}}
+function forget(){try{localStorage.removeItem(KEY+v)}catch{}}
+function note(){$('note').textContent='Weights guide attention and do not rate a company. '+(canSave?'What you type is saved only in this browser and is never sent. “Reset this case” clears it.':'What you type is never sent. This browser is not saving it, so copy your work before you close the page.')}
+let st={cmc:load('cmc'),practice:load('practice'),mine:load('mine')},v='cmc',undo=null;
 const cur=()=>st[v];
 const title=()=>v==='cmc'?'Should we contact CMC Global?':v==='practice'?'Score CMC Global yourself':cur().name.trim()?`Should we contact ${cur().name.trim()}?`:'Should we contact this candidate?';
 
@@ -126,6 +148,7 @@ function decide(r){
   if(left)return`${left} ${left===1?'criterion':'criteria'} left to score`;
   if(n('Conflict'))return'Hold until sources agree';
   if(n('Partial')||n('Unknown'))return'Clarify before shortlisting';
+  if(r.reduce((a,x)=>a+x.w,0)!==100)return'Set weights to 100% first';
   return'Ready to shortlist';
 }
 function summary(){
@@ -150,7 +173,7 @@ function draw(){
   for(const k of['name','goal','src','date'])$('m-'+k).value=c[k];
   $('next').value=c.next;$('unclear').value=c.unclear;$('u-yes').checked=c.use==='Yes';$('u-no').checked=c.use==='No';
   $('copy').textContent=v==='practice'?'Copy my answers':'Copy scorecard';$('mwrap').hidden=true;$('reset').textContent=undo?.v===v?'Undo reset':'Reset this case';
-  $('note').textContent='Weights guide attention and do not rate a company. Nothing you type is sent or saved after you close the page.';
+  note();
   summary();
 }
 function text(){
@@ -165,14 +188,16 @@ function text(){
 function route(){v=HASH[location.hash]||'cmc';draw()}
 document.addEventListener('input',e=>{
   const t=e.target,c=cur(),k=t.dataset?.k;
-  if(k){const r=c.rows[t.dataset.i];r[k]=k==='w'?Math.min(100,Math.max(0,Math.round(+t.value||0))):t.value;if(k==='s')t.dataset.s=t.value}
+  if(k){const r=c.rows[t.dataset.i];r[k]=k==='w'?clampW(t.value):t.value;if(k==='w'&&t.value!==''&&t.value!==String(r.w))t.value=r.w;if(k==='s')t.dataset.s=t.value}
   else if(t.id.startsWith('m-'))c[t.id.slice(2)]=t.value;
   else if(t.id==='next'||t.id==='unclear')c[t.id]=t.value;
   else if(t.name==='use')c.use=t.value;
   else return;
-  undo=null;$('reset').textContent='Reset this case';summary();
+  undo=null;$('reset').textContent='Reset this case';save();summary();
 });
-$('reset').addEventListener('click',()=>{if(undo?.v===v){st[v]=undo.d;undo=null}else{undo={v,d:st[v]};st[v]=fresh[v]()}draw()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.k==='w')t.value=cur().rows[t.dataset.i].w});
+addEventListener('storage',e=>{const k=e.key?.startsWith(KEY)&&e.key.slice(KEY.length);if(k in st){st[k]=load(k);if(k===v){undo=null;draw()}}});
+$('reset').addEventListener('click',()=>{if(undo?.v===v){st[v]=undo.d;undo=null;save()}else{undo={v,d:st[v]};st[v]=fresh[v]();forget()}draw()});
 $('copy').addEventListener('click',async()=>{
   const b=$('copy'),l=b.textContent,s=text();
   try{await navigator.clipboard.writeText(s);b.textContent='Copied';setTimeout(()=>{if(b.textContent==='Copied')b.textContent=l},1800)}
