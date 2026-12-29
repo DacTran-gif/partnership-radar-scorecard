@@ -68,6 +68,8 @@ Weights prioritize verification questions. They do not represent an overall vend
 2. Must-have requirements that are not verified
 3. The other gaps, from the highest weight to the lowest
 
+The page shows the total weight as you type and never adjusts it for you. While the total is not 100%, the chart and percentages under Evidence coverage are hidden, on the page and in the exports. The number of criteria for each status stays visible.
+
 A must-have that is Partial or Unknown keeps the candidate off the shortlist, and the recommendation names it.
 
 View Example and Try the Scorecard share one configuration (`CMC` in `index.html`): the same weights, and Delivery capacity and Communication as must-haves. The same statuses therefore give the same recommendation and question order in both. In Evaluate a Partner, users choose their own must-haves.

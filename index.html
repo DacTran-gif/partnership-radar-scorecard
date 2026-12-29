@@ -72,7 +72,7 @@ td :is(input,textarea,select){font-size:15px}td textarea{contain:inline-size}td 
 :is(input,textarea,select)[aria-invalid]{border:2px solid var(--con)}
 .er{display:block;color:var(--con);font-size:14px;font-weight:600;line-height:1.35;margin-top:5px}
 .must,.links label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}.must{font-size:14px;font-weight:600;margin-top:4px}
-#wsum{padding:14px 16px 0;font-weight:600}
+#wsum{padding:14px 16px 0}.tw{font-weight:600;color:var(--sup)}.tw[data-t=low]{color:var(--unk)}.tw[data-t=high]{color:var(--con)}
 .go{display:none}
 /* ---- Results ---- */
 .res{padding-top:32px;scroll-margin-top:0}.res:focus{outline:0}.res h2{margin-bottom:12px}
@@ -85,6 +85,7 @@ td :is(input,textarea,select){font-size:15px}td textarea{contain:inline-size}td 
 .fix{background:repeating-linear-gradient(135deg,var(--f-con) 0 3px,var(--panel) 3px 7px)}
 .cov{margin-top:12px;border-radius:0}.cov :is(th,td){background:none;border:0;padding:5px 0;font-size:15px;vertical-align:middle}.cov th{font-weight:600}.cov td{text-align:right;font-variant-numeric:tabular-nums}.cov td:last-child{width:72px;font-weight:600}
 .cov i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:10px;vertical-align:-2px}.cov .zero :is(th,td){color:var(--soft);font-weight:400}
+.off{margin:12px 0;padding:14px 16px;border-radius:6px;border-left:4px solid var(--unk);background:color-mix(in srgb,var(--unk) 12%,var(--panel))}.off[data-t=high]{border-color:var(--con);background:color-mix(in srgb,var(--con) 10%,var(--panel))}.off button{margin-top:12px;font-size:15px}#cov-t{margin-bottom:12px}
 .cap{font-size:14px;color:var(--soft);margin-top:10px}
 .qs{list-style:none;margin:0;padding:0}.qs li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}.qs li:first-child{border-top:0;padding-top:0}
 .qs>li>b{font-size:18px;line-height:1.35;color:var(--link);font-variant-numeric:tabular-nums}.qs div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600}.qs p{grid-column:2}.qs .st{font-size:13px;padding:2px 9px}.qs .none{color:var(--soft)}
@@ -175,7 +176,7 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 <p>The page checks that fields are filled in and that two conflicting sources are not the same document. It cannot check that a source is genuine or independent, or that the evidence is true.</p></details>
 
 <section class="wts" aria-label="About the weights"><p>Weights prioritize verification questions. They do not represent an overall vendor quality score.</p>
-<div><button id="why-w" type="button" aria-expanded="false" aria-controls="why-p">Why these weights?</button><button id="restore" type="button">Restore default weights</button></div><p id="w-msg" role="status"></p></section>
+<div><button id="why-w" type="button" aria-expanded="false" aria-controls="why-p">Why these weights?</button><button id="restore" data-restore type="button">Restore default weights</button></div><p id="w-msg" role="status"></p></section>
 <div class="whyp" id="why-p" hidden><p>These are suggested weights for a cross-border software project. They follow the author’s view of what matters most in this situation. No empirical research has confirmed them.</p><dl>
 <dt>Strategic fit, 25%</dt><dd>If the partner’s work does not match your product, the other criteria matter less.</dd>
 <dt>Market fit, 20%</dt><dd>Experience with customers like yours lowers the risk of a first project.</dd>
@@ -185,15 +186,17 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 <dt>Sustainability, 10%</dt><dd>This covers your client’s reporting and compliance requirements, not a general view of the partner. If your project has none, lower this weight in Evaluate a Partner and give the points to another criterion. At 0% its question moves behind the others, but it still needs a status.</dd></dl></div>
 <div class="prog"><div><b id="prog"></b><span class="seg" id="seg" aria-hidden="true"></span></div><p id="mode"></p></div>
 <table class="stack"><colgroup><col style="width:19%"><col style="width:9%"><col style="width:29%"><col style="width:14%"><col></colgroup><thead><tr><th>Criterion</th><th>Weight</th><th>What the evidence says</th><th>Status</th><th>Question for the first call</th></tr></thead><tbody id="rows"></tbody></table>
-<p id="wsum" role="status" hidden></p>
+<p class="tw" id="wsum" role="status" hidden></p>
 <div class="go"><span id="prog2"></span><button id="view" class="main" type="button">View Results</button></div>
 </div>
 
 <section class="res" id="results" tabindex="-1" aria-labelledby="res-h"><h2 id="res-h">Results</h2><div class="out">
 <section class="rec" aria-live="polite"><h3>Screening recommendation <span class="tag">From the system</span></h3>
 <div class="verdict"><span id="ico" aria-hidden="true"></span><div id="dec"></div></div><p id="why"></p></section>
-<section aria-labelledby="cov-h"><h3 id="cov-h">Evidence coverage</h3><div class="bar" id="bar" role="img"></div>
-<table class="cov"><tbody id="cov"></tbody></table><p class="cap" id="cov-n" hidden></p><p class="cap">This chart represents evidence coverage, not vendor performance.</p></section>
+<section aria-labelledby="cov-h"><h3 id="cov-h" tabindex="-1">Evidence coverage</h3><p class="tw" id="cov-t" hidden></p>
+<div class="off" id="cov-off" hidden><p>Evidence coverage is temporarily unavailable. Adjust the total weight to 100% to view the results.</p><button data-restore type="button">Restore default weights</button></div>
+<div class="bar" id="bar" role="img"></div>
+<table class="cov"><tbody id="cov"></tbody></table><p class="cap" id="cov-c">This chart represents evidence coverage, not vendor performance.</p></section>
 <section aria-labelledby="ask-h"><h3 id="ask-h">Priority questions</h3><ol class="qs" id="ask"></ol><p id="ask-0"></p>
 <details id="more"><summary>View all open questions</summary><ol class="qs" id="ask2"></ol></details>
 <p class="cap">Conflicts come first, then must-haves that are not verified, then the other gaps by weight.</p></section>
@@ -420,6 +423,10 @@ function tally(){
   const r=cur().rows,g=[...S.map(k=>[k,x=>x.s===k&&!bad(x),COL[k]]),['To fix',bad],['Unassessed',x=>!x.s,'--f-none']];
   return g.map(([n,f,col])=>({n,col,c:r.filter(f).length,w:r.filter(f).reduce((a,x)=>a+x.w,0)})).filter((x,i)=>i<4||x.c);
 }
+// Shares of the weight mean something only when the weights total 100%. Otherwise the page and the exports show counts alone.
+const weighed=()=>total()===100;
+const weightLine=()=>{const n=total();return`Total weight: ${n}% — ${n===100?'Valid':n<100?100-n+'% remaining':'Exceeds by '+(n-100)+'%'}.`};
+const coverage=()=>[weighed()?'Evidence coverage, not vendor performance:':'Evidence coverage is unavailable. '+weightLine(),tally().map(x=>x.n+': '+amount(x)+(weighed()?` – ${x.w}%`:''))];
 const amount=x=>`${x.c} ${x.c===1?'criterion':'criteria'}`;
 const longDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s+'T00:00'))?new Date(s+'T00:00').toLocaleDateString('en-US',{dateStyle:'long'}):s.trim();
 const about=z=>[z.type&&'Type: '+z.type,z.pub.trim()&&'Published: '+longDate(z.pub),z.rev&&'Reviewed: '+longDate(z.rev)].filter(Boolean).join('. ');
@@ -439,20 +446,20 @@ function assessed(){
 const autosize=!CSS.supports('field-sizing','content');
 function grow(){if(autosize)for(const a of document.querySelectorAll('textarea:not(#manual)'))if(a.offsetParent){a.style.height='auto';a.style.height=a.scrollHeight+2+'px'}}
 function summary(){
-  const c=cur(),[d,why]=recommend(),T=tally(),tot=Math.max(100,total()),[tone,icon]=LOOK[d];
+  const c=cur(),[d,why]=recommend(),T=tally(),on=weighed(),[tone,icon]=LOOK[d];
   put('dec',d);put('why',why);
   html('ico',`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`);$('ico').style.background=`var(${tone})`;
   const fill=x=>x.col?`style="background:var(${x.col})`:'class="fix" style="';
-  html('bar',T.filter(x=>x.w).map(x=>`<i ${fill(x)};width:${x.w/tot*100}%" title="${x.n}: ${amount(x)}, ${x.w}%"></i>`).join(''));
-  $('bar').setAttribute('aria-label','Weight by status: '+T.filter(x=>x.c).map(x=>`${x.n} ${x.w}%`).join(', '));
-  html('cov',T.map(x=>`<tr${x.c?'':' class="zero"'}><th scope="row"><i ${fill(x)}"></i>${x.n}</th><td>${amount(x)}</td><td>${x.w}%</td></tr>`).join(''));
-  $('cov-n').hidden=total()===100;put('cov-n',`Your weights add up to ${total()}%. Set them to 100% to read this chart correctly.`);
+  $('bar').hidden=$('cov-c').hidden=!on;$('cov-off').hidden=on;
+  html('bar',!on?'':T.filter(x=>x.w).map(x=>`<i ${fill(x)};width:${x.w}%" title="${x.n}: ${amount(x)}, ${x.w}%"></i>`).join(''));
+  $('bar').setAttribute('aria-label',!on?'Not available':'Weight by status: '+T.filter(x=>x.c).map(x=>`${x.n} ${x.w}%`).join(', '));
+  html('cov',T.map(x=>`<tr${x.c?'':' class="zero"'}><th scope="row"><i ${fill(x)}"></i>${x.n}</th><td>${amount(x)}</td><td>${on?x.w+'%':'—'}</td></tr>`).join(''));
+  for(const id of['wsum','cov-t','cov-off']){$(id).dataset.t=on?'ok':total()<100?'low':'high';if(id!=='cov-off'){$(id).hidden=v!=='mine';put(id,weightLine())}}
   const a=gaps(),li=x=>`<li><b>${x.n}</b><div>${x.name}${x.must?' <span class="tag">Must-have</span>':''} <span class="st" data-s="${x.s}">${x.s}</span></div><p${x.q?'':' class="none"'}>${esc(x.q)||'No question written yet.'}</p></li>`;
   html('ask',a.slice(0,3).map(li).join(''));html('ask2',a.slice(3).map(li).join(''));
   $('more').hidden=a.length<4;$('ask').hidden=!a.length;$('ask-0').hidden=a.length>0;
   put('ask-0',c.rows.every(x=>x.s)?'No open gaps. Confirm the scope and dates on the call.':'Your open questions will appear here.');
   put('final-n',v==='cmc'?`This is the author’s own choice. The system’s result is “${d}”.`:`This is your own choice. The system’s result is “${d}”, and you can decide differently.`);
-  $('wsum').hidden=v!=='mine'||total()===100;put('wsum',`The weights add up to ${total()}%. Change them to reach 100%.`);
   put('final-p',c.act||'Answer question 1 below.');put('next-p',c.next);
   put('title',title());
   fields();assessed();grow();
@@ -500,7 +507,7 @@ function text(){
   if(partial())o.push('Status: '+PART);
   if(v==='mine'){o.push('Candidate: '+(c.name.trim()||'not entered'),'Business objective: '+(c.goal.trim().replace(/\s+/g,' ')||'not entered'),'Evaluation date: '+(c.date?longDate(c.date):'not entered'));for(const k of metaBad())o.push('To fix: '+NEED[k])}
   const[d,why]=recommend();
-  o.push('','Screening recommendation (system): '+d,'Why: '+why,'','Evidence coverage, not vendor performance:',...tally().map(x=>`  ${x.n}: ${amount(x)} – ${x.w}%`),'');
+  o.push('','Screening recommendation (system): '+d,'Why: '+why,'',coverage()[0],...coverage()[1].map(x=>'  '+x),'');
   if(v!=='practice')o.push((v==='cmc'?'Final decision by the author: ':'My final decision: ')+(c.act||'not chosen'));
   o.push('Reason and next step: '+(c.next.trim()||'none written'),'');
   c.rows.forEach((x,i)=>{
@@ -536,7 +543,7 @@ function markdown(){
   '','## Evidence assessment','','| Criterion | Weight | Must-have | Status | Evidence | Sources |','| --- | --- | --- | --- | --- | --- |',...c.rows.map((x,i)=>`| ${CR[i][0]} | ${x.w}% | ${x.must?'Yes':'No'} | ${x.s||'Unassessed'} | ${m(x.e)||'-'} | ${used(x).map(tagOf).join(', ')||'-'} |`),
   ...(c.rows.some(bad)||metaBad().length?['','Inputs to fix:','',...metaBad().map(k=>'- '+NEED[k]),...c.rows.flatMap((x,i)=>Object.values(check(x)).map(e=>`- **${CR[i][0]}:** ${m(e)}`))]:[]),
   '','## Priority questions','',...(g.length?g.map((x,i)=>`${i+1}. **${x.name}** (${x.s}${x.must?', must-have':''}): ${m(x.q)||'no question written yet'}`):['No open questions.']),
-  '','## Screening recommendation','',`**${d}**`,'',m(why),'','Evidence coverage, not vendor performance:','',...tally().map(x=>`- ${x.n}: ${amount(x)} – ${x.w}%`),
+  '','## Screening recommendation','',`**${d}**`,'',m(why),'',coverage()[0],'',...coverage()[1].map(x=>'- '+x),
   '','## Final decision','',`- **Decision:** ${c.act||'not chosen'}`,`- **Reason and next step:** ${or(c.next,'not entered')}`,
   '','## Sources','',...(z.length?z.map(z=>`- **${tagOf(z)}** ${link(z)}${about(z)?'. '+m(about(z)):''}`):['No sources entered.']),'','Evidence and sources are as entered by the user. The page has not verified them.',''].join('\n');
 }
@@ -592,9 +599,10 @@ addEventListener('resize',grow);
 document.fonts?.addEventListener?.('loadingdone',grow); // the web font can wrap lines differently
 $('defs').open=matchMedia('(min-width:761px)').matches;
 $('why-w').addEventListener('click',()=>{const p=$('why-p');p.hidden=!p.hidden;$('why-w').setAttribute('aria-expanded',String(!p.hidden))});
-$('restore').addEventListener('click',()=>{
+for(const b of document.querySelectorAll('[data-restore]'))b.addEventListener('click',()=>{
   cur().rows.forEach((x,i)=>{x.w=CR[i][1];$('w'+i).value=x.w});
   lastW=0;undo=null;resetLabel();touch();draftBar();summary();$('w-msg').textContent='Default weights restored.';
+  if(b.id!=='restore')$('cov-h').focus({preventScroll:true}); // this button has just been hidden
 });
 $('reset').addEventListener('click',()=>{if(undo?.v===v){st[v]=undo.d;undo=null;touch()}else{undo={v,d:st[v],l:'reset'};st[v]=fresh[v]();dirty.delete(v)}if(v==='mine')known=false;draw()});
 async function copyOut(b,s){
