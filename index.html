@@ -70,6 +70,11 @@ td select{min-width:128px;min-height:40px;font-weight:600;font-size:14px}
 select[data-s=Supported]{color:var(--sup);background:color-mix(in srgb,var(--sup) 12%,var(--panel))}select[data-s=Partial]{color:var(--par);background:color-mix(in srgb,var(--par) 12%,var(--panel))}select[data-s=Unknown]{color:var(--unk);background:color-mix(in srgb,var(--unk) 14%,var(--panel))}select[data-s=Conflict]{color:var(--con);background:color-mix(in srgb,var(--con) 12%,var(--panel))}
 :is(input,textarea,select)[aria-invalid]{border:2px solid var(--con)}
 .er{color:var(--con);font-size:13px;font-weight:600;line-height:1.3;margin-top:3px}
+.wts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}.wts p{font-size:14px;font-weight:600}.wts div{display:flex;flex-wrap:wrap;gap:8px}.wts button{font-size:14px}
+.whyp{background:var(--mint);border-radius:8px;padding:14px 18px;margin-bottom:12px}.whyp dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 16px}.whyp dt{font-weight:600}.whyp dd{margin:0}
+@media(max-width:600px){.whyp dl{grid-template-columns:1fr;gap:0}.whyp dd{margin-bottom:8px}}
+.must{display:flex;gap:8px;align-items:center;min-height:36px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}.must input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--deep)}
+.tag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:4px;background:var(--deep);color:#fff;font-size:12px;font-weight:600}
 .srcs>*{margin-top:6px}.srcs input,.srcs select{font-size:14px;min-height:40px}.srcs label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:14px;cursor:pointer}.srcs label input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--deep)}
 @media(max-width:760px){.srcs input,.srcs select{font-size:16px}}
 option{color:var(--ink);background:var(--panel)}
@@ -78,6 +83,15 @@ option{color:var(--ink);background:var(--panel)}
 @supports(field-sizing:content){td textarea{height:auto}}}
 @media(min-width:600px) and (max-width:900px){.stack tr{grid-template-columns:1fr 152px 1fr}.stack td.n{grid-column:1/3}}
 </style>
+<section class="wts" aria-label="About the weights"><p>Weights prioritize verification questions. They do not represent an overall vendor quality score.</p>
+<div><button id="why-w" type="button" aria-expanded="false" aria-controls="why-p">Why these weights?</button><button id="restore" type="button">Restore default weights</button></div><p id="w-msg" role="status"></p></section>
+<div class="whyp" id="why-p" hidden><p>These are suggested weights for a cross-border software project. They follow the author’s view of what matters most in this situation. No empirical research has confirmed them.</p><dl>
+<dt>Strategic fit, 25%</dt><dd>If the partner’s work does not match your product, the other criteria matter less.</dd>
+<dt>Market fit, 20%</dt><dd>Experience with customers like yours lowers the risk of a first project.</dd>
+<dt>Delivery capacity, 20%</dt><dd>You depend on the partner’s team to install the software and train users in another country.</dd>
+<dt>Credibility, 15%</dt><dd>A vendor’s own claims need outside confirmation, which is harder to get from abroad.</dd>
+<dt>Communication, 10%</dt><dd>The teams work across languages. Mark it as a must-have if your users need training in Vietnamese.</dd>
+<dt>Sustainability, 10%</dt><dd>This covers your client’s reporting and compliance requirements, not a general view of the partner. If your project has none, lower this weight in My candidate and give the points to another criterion. At 0% its question moves behind the others, but it still needs a status.</dd></dl></div>
 <table class="stack"><colgroup><col style="width:16%"><col style="width:7%"><col style="width:27%"><col style="width:12%"><col></colgroup><thead><tr><th>Criterion</th><th>Weight</th><th>What the evidence says</th><th>Status</th><th>Question for the first call</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="wsum" role="status" hidden style="padding:8px 12px;font-weight:600"></p>
 
@@ -92,7 +106,7 @@ option{color:var(--ink);background:var(--panel)}
 </style>
 <section class="out">
 <div aria-live="polite"><h3>System recommendation</h3><div id="dec"></div><p id="why"></p><div class="bar" id="bar" role="img"></div><small id="cnt"></small></div>
-<div><h3>Ask first</h3><ol id="ask"></ol><small>Conflicts come first, then the heaviest criteria. Up to three are listed.</small></div>
+<div><h3>Ask first</h3><ol id="ask"></ol><small>Conflicts come first, then must-haves that are not verified, then the other gaps by weight.</small></div>
 <div><h3 id="fh">Your final decision</h3><select id="final" aria-labelledby="fh"></select><p id="final-p"></p><small>You decide. It can differ from the recommendation.</small><label for="next" style="display:block;margin:8px 0 3px;font-size:14px;font-weight:600">Reason and next step</label><textarea id="next" maxlength="600"></textarea></div></section>
 
 <style>
@@ -123,7 +137,7 @@ option{color:var(--ink);background:var(--panel)}
 <style>
 .how{border-top:1px solid var(--line);margin-top:10px;padding-block:24px 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px 44px}.how h2{margin-bottom:10px}.how ol,.how dl{margin:0;padding-left:20px}.how dl{padding:0;display:grid;grid-template-columns:96px 1fr;gap:6px 12px}.how dt{font-weight:700}.how dd{margin:0}.how li{margin-bottom:5px}
 </style>
-<section class="how"><div><h2>How to use the scorecard</h2><ol><li>Write what a dated source says about each criterion.</li><li>Choose a status and name the source. Use Unknown when no source covers it.</li><li>Fix any field marked in red.</li><li>Write one question that would settle the gap.</li><li>Read the system recommendation, then make your own final decision.</li></ol></div>
+<section class="how"><div><h2>How to use the scorecard</h2><ol><li>In My candidate, tick the must-have requirements and adjust the weights.</li><li>Write what a dated source says about each criterion.</li><li>Choose a status and name the source. Use Unknown when no source covers it.</li><li>Fix any field marked in red.</li><li>Write one question that would settle the gap.</li><li>Read the system recommendation, then make your own final decision.</li></ol></div>
 <div><h2>What each status means</h2><dl><dt style="color:var(--sup)">Supported</dt><dd>A customer or independent source confirms it. Needs evidence and that source.</dd><dt style="color:var(--par)">Partial</dt><dd>Only the vendor says it, or it covers part of the need. Needs evidence and its source.</dd><dt style="color:var(--unk)">Unknown</dt><dd>No source you have read covers it. Needs a question. It does not mean the company lacks the ability.</dd><dt style="color:var(--con)">Conflict</dt><dd>Two sources disagree. Needs a description and both sources.</dd></dl><p style="margin-top:10px">The page checks that fields are filled in. It cannot check that the evidence is true.</p></div>
 <div><h2>About this prototype</h2><p>Tran Dang Minh Dac, a Global MBA student at Tunghai University, built it with AI assistance for the VN-TW B2B Growth &amp; Partnership Radar. It is independent of CMC Global and does not endorse or rate any company. The CMC Global case was last checked on December 29, 2026.</p></div></section>
 </main>
@@ -132,17 +146,19 @@ option{color:var(--ink);background:var(--panel)}
 {
 const $=i=>document.getElementById(i),S=['Supported','Partial','Unknown','Conflict'],COL={Supported:'--sup',Partial:'--par',Unknown:'--unk',Conflict:'--con'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const CR=[['Strategic fit',25,'Does the partner’s work match your product?'],['Market fit',20,'Has it served customers like yours?'],['Delivery capacity',20,'Who does the work, and when?'],['Credibility',15,'Who else confirms the claims?'],['Communication',10,'Which languages can the team use?'],['Sustainability',10,'Can it meet client reporting needs?']];
+const CR=[['Strategic fit',25,'Does the partner’s work match your product?'],['Market fit',20,'Has it served customers like yours?'],['Delivery capacity',20,'Who does the work, and when?'],['Credibility',15,'Who else confirms the claims?'],['Communication',10,'Which languages can the team use?'],['Sustainability',10,'Can it meet your client’s reporting and compliance needs?']];
 const EX=[['The case describes SAP implementation work.','Partial','Would you implement another vendor’s product with us?'],['The example concerns energy operations.','Partial','Can you share a comparable factory deployment in Vietnam?'],['The team reports testing and go-live support.','Partial','Who could provide on-site training for our pilot and when?'],['The account comes from the provider.','Partial','Could a customer confirm the team’s role, with permission?'],['No project language is specified.','Unknown','Who could coordinate in English and train users in Vietnamese?'],['No project sustainability criteria are given.','Unknown','Can you meet our client’s sustainability reporting needs?']];
 // Survey choices in the Practice case. Saved answers must match one of these.
 const ASK={act:['Contact the candidate','Request additional information','Place the candidate on hold','Reject the candidate'],rate:['1','2','3','4','5'],use:['Yes','No','Not sure']};
 const RATE=['Not at all useful','Slightly useful','Moderately useful','Useful','Very useful'];
 for(const k in ASK)$('o-'+k).innerHTML=ASK[k].map((x,i)=>`<label><input type="radio" name="${k}" value="${x}">${k==='rate'?`<b>${x}</b><span>${RATE[i]}</span>`:x}</label>`).join('');
-const blank=()=>({rows:CR.map(c=>({w:c[1],e:'',s:'',q:'',same:'',src:'',src2:'',kind:''})),next:'',act:'',rate:'',use:'',improve:'',done:'',name:'',goal:'',src:'',date:''});
+const blank=()=>({rows:CR.map(c=>({w:c[1],e:'',s:'',q:'',same:'',src:'',src2:'',kind:'',must:''})),next:'',act:'',rate:'',use:'',improve:'',done:'',name:'',goal:'',src:'',date:''});
 // The CMC Global cases share one source, which is the vendor's own account. "same" means a row uses the case source.
 const CASE='CMC Global, SAP S/4HANA energy case (September 29, 2025)',KIND=['Customer','Independent source','Vendor only'];
 const shared=()=>{const d=blank();d.rows.forEach(x=>x.same='1');return d};
-const fresh={cmc:()=>{const d=shared();d.rows.forEach((x,i)=>[x.e,x.s,x.q]=EX[i]);d.act='Request additional information';d.next='Send one inquiry about joint delivery and training capacity. Keep the candidate off the shortlist until both are clear.';return d},practice:shared,mine:blank};
+const fresh={cmc:()=>{const d=shared();d.rows.forEach((x,i)=>[x.e,x.s,x.q]=EX[i]);
+  // The example needs a partner who can implement the software and train factory staff in Vietnamese.
+  d.rows[2].must=d.rows[4].must='1';d.act='Request additional information';d.next='Send one inquiry about joint delivery and training capacity. Keep the candidate off the shortlist until both are clear.';return d},practice:shared,mine:blank};
 const HASH={'#cmc-global':'cmc','#practice':'practice','#my-candidate':'mine'};
 // Each case is saved under its own key in this browser only. An untouched or reset case has no key.
 const KEY='partnership-radar:';
@@ -160,7 +176,7 @@ function load(k){
       const y=d.rows[i];
       for(const f of['e','s','q','same','src','src2','kind'])if(f in x)y[f]=str(x[f]);
       if(!S.includes(y.s))y.s='';if(!KIND.includes(y.kind))y.kind='';
-      if(k==='mine')y.w=clampW(x.w);
+      if(k==='mine'){y.w=clampW(x.w);y.must=x.must==='1'?'1':''}
       return y;
     });
     return d;
@@ -169,7 +185,7 @@ function load(k){
 function save(){try{localStorage.setItem(KEY+v,JSON.stringify(cur()))}catch{canSave=false;note()}}
 function flag(k,on){try{if(on)localStorage.setItem(KEY+k,'1');return localStorage.getItem(KEY+k)==='1'}catch{return!!on}}
 function forget(){try{localStorage.removeItem(KEY+v)}catch{}}
-function note(){$('note').textContent='Weights guide attention and do not rate a company. '+(canSave?'What you type is saved only in this browser and is never sent. “Reset this case” clears it.':'What you type is never sent. This browser is not saving it, so copy your work before you close the page.')}
+function note(){$('note').textContent=(canSave?'What you type is saved only in this browser and is never sent. “Reset this case” clears it.':'What you type is never sent. This browser is not saving it, so copy your work before you close the page.')}
 let st={cmc:load('cmc'),practice:load('practice'),mine:load('mine')},v='cmc',undo=null;
 // Pilot link: index.html?pilot opens the Practice case and hides the Public example until the participant finishes.
 const viaPilot=new URLSearchParams(location.search).has('pilot');
@@ -201,15 +217,17 @@ function check(x){
   }
   return E;
 }
+// A must-have is open until it is Supported. The rules below already keep any open criterion off the shortlist.
+const open=x=>!!x.must&&['Partial','Unknown','Conflict'].includes(x.s);
 const bad=x=>Object.keys(check(x)).length>0;
 // Returns [recommendation, explanation]. The order of the tests matters.
 function decide(){
-  const r=cur().rows,names=f=>and(r.flatMap((x,i)=>f(x)?[CR[i][0]]:[])),is=k=>r.filter(x=>x.s===k).length,left=is('');
+  const r=cur().rows,names=f=>and(r.flatMap((x,i)=>f(x)?[CR[i][0]]:[])),is=k=>r.filter(x=>x.s===k).length,left=is(''),n=r.filter(open).length,must=n?`Do not shortlist yet: the must-have${n>1?'s':''} ${names(open)} ${n>1?'are':'is'} not verified. `:'';
   if(left)return['Assessment incomplete',left===6?'No criterion has a status yet. Choose one for each of the six criteria.':`${6-left} of 6 criteria have a status. Still to score: ${names(x=>!x.s)}.`];
   if(total()!==100||r.some(bad))return['Review your inputs',[total()!==100?`The weights add up to ${total()}%, not 100%.`:'',r.some(bad)?`Complete the marked fields in ${names(bad)}.`:''].filter(Boolean).join(' ')];
-  if(is('Conflict'))return['Hold – conflicting evidence',`Your sources disagree on ${names(x=>x.s==='Conflict')}. Ask which account is right before you go further. A conflict does not show that the company is unsuitable.`];
-  if(is('Unknown')===6)return['Insufficient evidence','None of your sources covers the six criteria. Missing public information does not show that the company lacks the ability. Look for another source or ask your questions.'];
-  if(is('Partial')||is('Unknown'))return['Contact for clarification',[is('Supported')?`Supported: ${names(x=>x.s==='Supported')}.`:'',is('Partial')?`Only partly covered: ${names(x=>x.s==='Partial')}.`:'',is('Unknown')?`No information yet: ${names(x=>x.s==='Unknown')}.`:'','These are gaps to ask about, not signs of weak ability.'].filter(Boolean).join(' ')];
+  if(is('Conflict'))return['Hold – conflicting evidence',must+`Your sources disagree on ${names(x=>x.s==='Conflict')}. Ask which account is right before you go further. A conflict does not show that the company is unsuitable.`];
+  if(is('Unknown')===6)return['Insufficient evidence',must+'None of your sources covers the six criteria. Missing public information does not show that the company lacks the ability. Look for another source or ask your questions.'];
+  if(is('Partial')||is('Unknown'))return['Contact for clarification',must+[is('Supported')?`Supported: ${names(x=>x.s==='Supported')}.`:'',is('Partial')?`Only partly covered: ${names(x=>x.s==='Partial')}.`:'',is('Unknown')?`No information yet: ${names(x=>x.s==='Unknown')}.`:'','These are gaps to ask about, not signs of weak ability.'].filter(Boolean).join(' ')];
   return['Ready for preliminary shortlisting','You entered evidence and a customer or independent source for all six criteria. This page has not verified them, so check the sources before you commit.'];
 }
 const put=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
@@ -238,8 +256,9 @@ function fields(){
   $('er-src').hidden=!need;if(need)$('m-src').setAttribute('aria-invalid','true');else $('m-src').removeAttribute('aria-invalid');
 }
 function gaps(){
-  const rank={Conflict:0,Unknown:1,Partial:1};
-  return cur().rows.map((x,i)=>({...x,i})).filter(x=>x.s in rank).sort((x,y)=>rank[x.s]-rank[y.s]||y.w-x.w||x.i-y.i).slice(0,3).map(x=>[CR[x.i][0],x.q.trim()||'write a question for this gap.']);
+  // 0 conflict, 1 must-have not verified, 2 other gap. Every conflict and must-have is listed; other gaps fill the list up to three.
+  const rank=x=>x.s==='Conflict'?0:open(x)?1:2;
+  return cur().rows.map((x,i)=>({...x,i})).filter(x=>x.s&&x.s!=='Supported').sort((x,y)=>rank(x)-rank(y)||y.w-x.w||x.i-y.i).filter((x,n)=>n<3||rank(x)<2).map(x=>[CR[x.i][0],x.q.trim()||'write a question for this gap.',x.must]);
 }
 // Rows with missing fields count as "to fix", not under the status that was chosen.
 function tally(){
@@ -253,7 +272,7 @@ function summary(){
   $('bar').innerHTML=T.slice(0,5).map(x=>`<i ${x.col?'':'class="fix" '}style="width:${x.w/tot*100}%${x.col?`;background:var(${x.col})`:''}"></i>`).join('');
   $('bar').setAttribute('aria-label','Weight by status: '+T.filter(x=>x.c).map(x=>`${x.n} ${x.w}%`).join(', '));
   const a=gaps();
-  $('ask').innerHTML=a.map(x=>`<li><b>${x[0]}:</b> ${esc(x[1])}</li>`).join('')||`<li style="list-style:none;margin-left:-20px">${c.rows.every(x=>x.s)?'No open gaps. Confirm the scope and dates on the call.':'Your open questions will appear here.'}</li>`;
+  $('ask').innerHTML=a.map(x=>`<li><b>${x[0]}${x[2]?' (must-have)':''}:</b> ${esc(x[1])}</li>`).join('')||`<li style="list-style:none;margin-left:-20px">${c.rows.every(x=>x.s)?'No open gaps. Confirm the scope and dates on the call.':'Your open questions will appear here.'}</li>`;
   $('wsum').hidden=v!=='mine'||total()===100;put('wsum',`The weights add up to ${total()}%. Change them to reach 100%.`);
   put('final-p',c.act||'Answer question 1 below.');
   put('title',title());
@@ -280,7 +299,7 @@ function draw(){
   document.querySelectorAll('.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const er=(k,i)=>`<p class="er" id="er-${k}${i}" hidden></p>`,at=(id,k,i,n)=>`id="${id}${i}" data-k="${k}" data-i="${i}" aria-describedby="er-${id==='c'?'a':id}${i}" aria-label="${n} ${CR[i][0]}"`;
   const opt=(a,s)=>a.map(k=>`<option${k===s?' selected':''}>${k}</option>`).join('');
-  $('rows').innerHTML=c.rows.map((x,i)=>`<tr><td class="n">${CR[i][0]}${v==='cmc'?'':`<small>${CR[i][2]}</small>`}</td>
+  $('rows').innerHTML=c.rows.map((x,i)=>`<tr><td class="n">${CR[i][0]}${v==='cmc'?'':`<small>${CR[i][2]}</small>`}${v==='mine'?`<label class="must"><input type="checkbox" id="m${i}" data-k="must" data-i="${i}" aria-label="${CR[i][0]} is a must-have requirement"${x.must?' checked':''}>Must-have requirement</label>`:x.must?'<span class="tag">Must-have</span>':''}</td>
 <td class="wt">${v==='mine'?`<input type="number" min="0" max="100" ${at('w','w',i,'Weight for')} value="${x.w}">`:x.w}%${er('w',i)}</td>
 <td><textarea ${at('e','e',i,'Evidence for')} maxlength="400">${esc(x.e)}</textarea>${er('e',i)}<div class="srcs" id="sb${i}">
 <label><input type="checkbox" ${at('c','same',i,`Use the ${v==='mine'?'main':'case'} source for`)}${x.same?' checked':''}>Use the ${v==='mine'?'main':'case'} source</label>
@@ -291,10 +310,11 @@ function draw(){
 <td><textarea ${at('q','q',i,'Question about')} maxlength="400">${esc(x.q)}</textarea>${er('q',i)}</td></tr>`).join('');
   $('goal').hidden=$('src').hidden=v==='mine';$('meta').hidden=v!=='mine';$('facts').hidden=$('pilot').hidden=v!=='practice';
   $('goal').textContent=v==='practice'?'Read six facts, score six criteria and answer four short questions. Two are optional.':'Goal: Find a Vietnamese partner to implement a Taiwanese software product and train local manufacturing clients.';
-  if(v==='cmc')$('src').innerHTML='Source: <a href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/" target="_blank" rel="noopener">CMC Global, SAP S/4HANA energy case (September 29, 2025)</a>. Company account only. This is an illustration, not an endorsement.';else $('src').hidden=true;
+  if(v==='cmc')$('src').innerHTML='Source: <a href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/" target="_blank" rel="noopener">CMC Global, SAP S/4HANA energy case (September 29, 2025)</a>. Company account only. This is an illustration, not an endorsement. Delivery capacity and Communication are must-haves here because the partner has to implement the software and train factory staff in Vietnamese.';else $('src').hidden=true;
   for(const k of['name','goal','src','date'])$('m-'+k).value=c[k];
   $('next').value=c.next;$('final').innerHTML='<option value="">Choose</option>'+opt(ASK.act,c.act);$('final').hidden=v==='practice';$('final-p').hidden=v!=='practice';$('improve').value=c.improve;for(const k in ASK)for(const x of document.getElementsByName(k))x.checked=x.value===c[k];
   $('copy').textContent=v==='practice'?'Copy my answers':'Copy scorecard';$('mwrap').hidden=true;$('reset').textContent=undo?.v===v?'Undo reset':'Reset this case';
+  $('restore').hidden=v!=='mine';$('w-msg').textContent='';
   note();
   summary();progress();
 }
@@ -306,31 +326,36 @@ function text(){
   if(v!=='practice')o.push('Final decision by the user: '+(c.act||'not chosen'));
   o.push('Reason and next step: '+(c.next.trim()||'none written'),'');
   c.rows.forEach((x,i)=>{
-    o.push(`${CR[i][0]} (${x.w}%): ${x.s||'Not scored'}`,'  Evidence: '+(x.e.trim()||'none written'));
+    o.push(`${CR[i][0]} (${x.w}%${x.must?', must-have':''}): ${x.s||'Not scored'}`,'  Evidence: '+(x.e.trim()||'none written'));
     if(x.s!=='Unknown')o.push((x.s==='Conflict'?'  Source 1: ':'  Source: ')+(src1(x)||'none named'));
     if(x.s==='Conflict')o.push('  Source 2: '+(x.src2.trim()||'none named'));
     if(x.s==='Supported'&&x.kind&&!(x.same&&v!=='mine'))o.push('  Confirmed by: '+x.kind);
     o.push('  Question: '+(x.q.trim()||'none written'));
     for(const m of Object.values(check(x)))o.push('  To fix: '+m);
   });
-  const g=gaps();if(g.length)o.push('','Ask first:',...g.map((x,i)=>`${i+1}. ${x[0]}: ${x[1]}`));
-  o.push('','Evidence and sources are as entered by the user. The page has not verified them.');
+  const g=gaps();if(g.length)o.push('','Ask first:',...g.map((x,i)=>`${i+1}. ${x[0]}${x[2]?' (must-have)':''}: ${x[1]}`));
+  o.push('','Weights prioritize verification questions. They do not represent an overall vendor quality score.','Evidence and sources are as entered by the user. The page has not verified them.');
   if(v==='practice')o.push('','1. Final decision by the user: '+c.act,`2. Usefulness: ${c.rate} of 5 (${RATE[c.rate-1]})`,'3. What could be improved: '+(c.improve.trim()||'nothing written'),'4. Would use on a real business lead: '+(c.use||'not answered'),'','Pilot link used: '+(pilot?'Yes':'No'),'Public example opened before copying: '+(seen?'Yes':'No'));
   return o.join('\n');
 }
 function route(){v=HASH[location.hash]||(viaPilot?'practice':'cmc');if(v==='cmc'&&locked()){v='practice';history.replaceState(null,'','#practice')}draw()}
 document.addEventListener('input',e=>{
   const t=e.target,c=cur(),k=t.dataset?.k;
-  if(k){const r=c.rows[t.dataset.i];r[k]=k==='w'?clampW(t.value):k==='same'?(t.checked?'1':''):t.value;if(k==='w')lastW=+t.dataset.i;if(k==='w'&&t.value!==''&&t.value!==String(r.w))t.value=r.w;if(k==='s')t.dataset.s=t.value}
+  if(k){const r=c.rows[t.dataset.i];r[k]=k==='w'?clampW(t.value):k==='same'||k==='must'?(t.checked?'1':''):t.value;if(k==='w')lastW=+t.dataset.i;if(k==='w'&&t.value!==''&&t.value!==String(r.w))t.value=r.w;if(k==='s')t.dataset.s=t.value}
   else if(t.id.startsWith('m-'))c[t.id.slice(2)]=t.value;
   else if(t.id==='next'||t.id==='improve')c[t.id]=t.value;
   else if(t.id==='final')c.act=t.value;
   else if(t.name in ASK)c[t.name]=t.value;
   else return;
-  undo=null;$('reset').textContent='Reset this case';save();summary();progress();
+  $('w-msg').textContent='';undo=null;$('reset').textContent='Reset this case';save();summary();progress();
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.k==='w')t.value=cur().rows[t.dataset.i].w});
 addEventListener('storage',e=>{const k=e.key?.startsWith(KEY)&&e.key.slice(KEY.length);if(k in st){st[k]=load(k);if(k===v){undo=null;draw()}}});
+$('why-w').addEventListener('click',()=>{const p=$('why-p');p.hidden=!p.hidden;$('why-w').setAttribute('aria-expanded',String(!p.hidden))});
+$('restore').addEventListener('click',()=>{
+  cur().rows.forEach((x,i)=>{x.w=CR[i][1];$('w'+i).value=x.w});
+  lastW=0;undo=null;$('reset').textContent='Reset this case';save();summary();$('w-msg').textContent='Default weights restored.';
+});
 $('reset').addEventListener('click',()=>{if(undo?.v===v){st[v]=undo.d;undo=null;save()}else{undo={v,d:st[v]};st[v]=fresh[v]();forget()}draw()});
 $('copy').addEventListener('click',async()=>{
   if(v==='practice'){const m=missing();if(m.length){tried=true;fields();m[0][1].focus();return}}

@@ -10,7 +10,7 @@ Download `index.html` and open it in a browser. There is nothing to install or b
 
 - **Public example**: a worked CMC Global case based on a published case study.
 - **Practice case**: the same facts with a blank scorecard to fill in, followed by four short questions. Two are optional.
-- **My candidate**: a blank scorecard with weights you can change.
+- **My candidate**: a blank scorecard where you can change the weights and mark must-have requirements.
 
 The page never sends what you type. It saves your entries only in your own browser, and **Reset this case** clears them. Fonts load from Google Fonts.
 
@@ -35,6 +35,18 @@ Required fields by status:
 - **Conflict**: a description of the disagreement and two different sources.
 
 The page checks that fields are filled in. It does not verify the evidence, and it never treats missing public information as a sign of weak ability.
+
+## Weights and must-haves
+
+Weights prioritize verification questions. They do not represent an overall vendor quality score. The defaults are the author's suggestion for a cross-border software project and have not been confirmed by empirical research.
+
+"Ask first" lists questions in this order:
+
+1. Conflicting evidence
+2. Must-have requirements that are not verified
+3. The other gaps, from the highest weight to the lowest
+
+A must-have that is Partial or Unknown keeps the candidate off the shortlist, and the recommendation names it.
 
 ## Pilot link
 
