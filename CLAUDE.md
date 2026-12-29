@@ -1,0 +1,24 @@
+# VN–TW Partnership Radar
+
+## Bối cảnh
+
+- Prototype cho bài Final Individual Assignment của môn Marketing Strategy in the Digital Age, chương trình GMBA tại Tunghai University.
+- Đối tượng mục tiêu: Business Development Managers tại các doanh nghiệp phần mềm vừa và nhỏ của Đài Loan đang tìm kiếm đối tác triển khai phần mềm tại Việt Nam.
+- Mục tiêu: hỗ trợ người dùng đánh giá bằng chứng, xác định khoảng trống thông tin và chuẩn bị câu hỏi trước khi liên hệ đối tác.
+
+## Nguyên tắc bắt buộc
+
+1. Giữ toàn bộ nội dung giao diện bằng tiếng Anh.
+2. Giữ nguyên nhận diện thương hiệu và bảng màu chủ đạo hiện tại.
+3. Duy trì ba chế độ: Public Example, Practice Case và My Candidate.
+4. Không thay đổi hoặc tự tạo thêm dữ liệu thực tế về CMC Global.
+5. Không bổ sung dữ liệu giả, đánh giá giả hoặc kết quả khảo sát chưa được thực hiện.
+6. Website phải hoạt động độc lập, không yêu cầu đăng nhập, backend hoặc dịch vụ trả phí.
+7. Ưu tiên HTML, CSS và JavaScript thuần, giữ cấu trúc đơn giản và dễ bảo trì.
+8. Đảm bảo trải nghiệm responsive trên desktop, tablet và mobile.
+9. Không biến công cụ thành hệ thống chấm điểm chất lượng doanh nghiệp. Trọng số chỉ dùng để ưu tiên các vấn đề cần xác minh.
+10. Cập nhật tên phiên bản thành Prototype 03 sau khi hoàn tất các thay đổi.
+
+## Mã nguồn
+
+Toàn bộ website nằm trong `index.html`, không có bước build. Mở file bằng trình duyệt để chạy.
