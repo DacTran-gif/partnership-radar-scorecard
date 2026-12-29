@@ -163,14 +163,14 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 <p>Read the <a href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/" target="_blank" rel="noopener">full case</a>, then fill in the scorecard. <span id="indep"></span></p>
 </section>
 
-<section class="lib" aria-labelledby="lib-h"><h2 id="lib-h">Sources</h2><p id="lib-n">Add each source once, then link it to the evidence it supports. One source can support several criteria.</p><div id="cards"></div><button id="add" type="button">Add a source</button></section>
+<section class="lib" aria-labelledby="lib-h"><h2 id="lib-h">Sources</h2><p id="lib-n">Add each source once, then link it to the evidence it supports. One source can support several criteria. For a call or interview, leave the URL empty. Its name, type and date identify it.</p><div id="cards"></div><button id="add" type="button">Add a source</button></section>
 
 <details class="defs" id="defs"><summary>What each status means</summary><dl>
 <div><dt><span class="st" data-s="Supported">Supported</span></dt><dd>A customer or independent source confirms it.</dd><dd>Needs evidence and that source.</dd></div>
 <div><dt><span class="st" data-s="Partial">Partial</span></dt><dd>Only the vendor says it, or it covers part of the need.</dd><dd>Needs evidence and its source.</dd></div>
 <div><dt><span class="st" data-s="Unknown">Unknown</span></dt><dd>No source you have read covers it. It does not mean the company lacks the ability.</dd><dd>Needs a question.</dd></div>
-<div><dt><span class="st" data-s="Conflict">Conflict</span></dt><dd>Two sources disagree.</dd><dd>Needs a description and both sources.</dd></div></dl>
-<p>The page checks that fields are filled in. It cannot check that the evidence is true.</p></details>
+<div><dt><span class="st" data-s="Conflict">Conflict</span></dt><dd>Two sources disagree.</dd><dd>Needs a description and two different sources, each with a type.</dd></div></dl>
+<p>The page checks that fields are filled in and that two conflicting sources are not the same document. It cannot check that a source is genuine or independent, or that the evidence is true.</p></details>
 
 <section class="wts" aria-label="About the weights"><p>Weights prioritize verification questions. They do not represent an overall vendor quality score.</p>
 <div><button id="why-w" type="button" aria-expanded="false" aria-controls="why-p">Why these weights?</button><button id="restore" type="button">Restore default weights</button></div><p id="w-msg" role="status"></p></section>
@@ -304,22 +304,52 @@ const title=()=>v==='cmc'?'Should we contact CMC Global?':v==='practice'?'Score 
 const total=()=>cur().rows.reduce((a,x)=>a+x.w,0);
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const webUrl=s=>{try{const u=new URL(s.trim());return/^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:''}catch{return''}};
+// ---- Same document? This compares what the user typed. It cannot tell whether a source is genuine or independent.
+const TRACK=/^(utm_.+|gclid|gclsrc|dclid|gbraid|wbraid|fbclid|msclkid|yclid|twclid|ttclid|igshid|li_fat_id|mc_cid|mc_eid|mkt_tok|_ga|_gl|_hsenc|_hsmi)$/i;
+// Address used only for comparing: no scheme, "www.", tracking parameters, closing slash or position on the page. Other parameters stay, in a fixed order.
+function urlKey(s){
+  const w=webUrl(s);if(!w)return'';
+  const u=new URL(w),q=u.searchParams;
+  for(const k of[...q.keys()])if(TRACK.test(k))q.delete(k);
+  q.sort();
+  let path=u.pathname.replace(/\/+$/,'');try{path=decodeURI(path)}catch{}
+  return u.hostname.replace(/^www\.|\.$/g,'')+(u.port&&':'+u.port)+path+(q.size===0||!q.toString()?'':'?'+q)+(/^#[!/]/.test(u.hash)?u.hash:'');
+}
+// A source without a URL, such as a call, is identified by its name, type and date.
+const dateOf=z=>z.pub.trim()||z.rev;
+const nameKey=z=>[z.name,z.type,longDate(dateOf(z))].map(s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase()).join('|');
+const same=(a,b)=>{const x=urlKey(a.url),y=urlKey(b.url);return x&&y?x===y:nameKey(a)===nameKey(b)};
+// Groups sources that are the same document, so the number of groups is the number of different sources.
+const documents=L=>L.reduce((g,z)=>{const hit=g.filter(k=>k.some(o=>same(o,z)));return[...g.filter(k=>!hit.includes(k)),[...hit.flat(),z]]},[]);
 const linked=x=>cur().sources.filter(z=>x.src.includes(z.id));
 // Sources to report for a row. An Unknown row without a note has none.
 const used=x=>x.e.trim()||x.s&&x.s!=='Unknown'?linked(x):[];
 const tagOf=z=>'S'+(cur().sources.indexOf(z)+1);
 const sourceBad=z=>!z.name.trim()||!!z.url.trim()&&!webUrl(z.url);
+// Conflict compares sources, so each one also needs a type, and a date when it has no URL.
+const conflictBad=z=>sourceBad(z)||!z.type||!z.url.trim()&&!dateOf(z);
+const SAMEDOC='These sources point to the same document. Please provide a different source to support the conflicting evidence.';
 // Returns the problems of one row, keyed by field: e evidence, a linked sources, q question.
 function check(x){
   const E={},L=linked(x);
   if(!x.s)return E;
   if(x.s==='Unknown'){if(!x.q.trim())E.q='Unknown needs a question that would settle this.';return E}
   if(!x.e.trim())E.e={Supported:'Supported needs evidence. Write what the source says.',Partial:'Partial needs evidence. Write what you have so far.',Conflict:'Describe what the two sources disagree on.'}[x.s];
-  if(!L.length)E.a=x.s==='Conflict'?'Link the two sources that disagree.':'Link a source.';
-  else if(L.some(sourceBad))E.a=`Complete ${and(L.filter(sourceBad).map(tagOf))} in the Sources list.`;
-  else if(x.s==='Conflict'&&L.length<2)E.a='Link a second source.';
-  else if(x.s==='Conflict'&&new Set(L.map(z=>z.name.trim().toLowerCase()+' '+webUrl(z.url))).size<2)E.a='The two sources must be different.';
-  else if(x.s==='Supported'&&!L.some(z=>z.type==='Customer'||z.type==='Independent'))E.a='Supported needs a customer or independent source. Link one, set its type, or choose Partial.';
+  const list=f=>`Complete ${and(L.filter(f).map(tagOf))} in the Sources list.`;
+  if(x.s==='Conflict'){
+    if(!L.length)E.a='Link the two sources that disagree.';
+    else if(L.length<2)E.a='Link a second source.';
+    else if(L.every(z=>urlKey(z.url))&&documents(L).length<2)E.a=SAMEDOC;
+    else if(L.some(conflictBad))E.a=list(conflictBad);
+    else if(documents(L).length<2)E.a='These sources have the same name, type and date. Correct them, or link a different source.';
+  }else if(!L.length)E.a='Link a source.';
+  else if(L.some(sourceBad))E.a=list(sourceBad);
+  else if(x.s==='Supported'){
+    // A vendor document does not become a customer source when it is listed again under another type.
+    const outside=L.filter(z=>z.type==='Customer'||z.type==='Independent'),twin=z=>cur().sources.find(o=>o!==z&&o.type==='Vendor'&&same(o,z));
+    if(!outside.length)E.a='Supported needs a customer or independent source. Link one, set its type, or choose Partial.';
+    else if(outside.every(twin))E.a=`${tagOf(outside[0])} points to the same document as ${tagOf(twin(outside[0]))}, which is a vendor source. Link a different source, or choose Partial.`;
+  }
   return E;
 }
 // A must-have is open until it is Supported. The rules below already keep any open criterion off the shortlist.
@@ -359,10 +389,11 @@ function fields(){
   });
   cur().sources.forEach((z,i)=>{
     if(z.fixed)return;
-    const by=cur().rows.filter(x=>used(x).includes(z));
+    const by=cur().rows.filter(x=>used(x).includes(z)),con=by.some(x=>x.s==='Conflict'),twin=by.some(x=>check(x).a===SAMEDOC)&&cur().sources.slice(0,i).find(o=>same(o,z));
     mark('zname'+i,'er-zname'+i,by.length&&!z.name.trim()?'Name this source.':'');
-    mark('zurl'+i,'er-zurl'+i,z.url.trim()&&!webUrl(z.url)?'Use a full address that starts with https://, or leave this empty.':'');
-    mark('ztype'+i,'er-ztype'+i,!z.type&&by.some(x=>x.s==='Supported')?'Choose a type.':'');
+    mark('zurl'+i,'er-zurl'+i,z.url.trim()&&!webUrl(z.url)?'Use a full address that starts with https://, or leave this empty.':twin?`Same document as ${tagOf(twin)}.`:'');
+    mark('zrev'+i,'er-zrev'+i,con&&!z.url.trim()&&!dateOf(z)?'Enter a date.':'');
+    mark('ztype'+i,'er-ztype'+i,!z.type&&(con||by.some(x=>x.s==='Supported'))?'Choose a type.':'');
   });
 }
 const recommend=()=>{const r=decide();return v==='cmc'?[r[0],EXWHY]:r};
@@ -478,10 +509,10 @@ function csv(){
   const c=cur(),[d]=recommend();
   // Text that a spreadsheet would run as a formula gets a leading apostrophe.
   const cell=x=>{x=String(x).replace(/\r\n?/g,'\n').trim();if(/^[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
-  const head=['Candidate name','Evaluation date','Business objective','Criterion','Weight (%)','Must-have requirement','Evidence','Evidence status','Source name','Source URL','Source date','Follow-up question','System recommendation','User decision','Decision rationale','Source type','Date reviewed'];
+  const head=['Candidate name','Evaluation date','Business objective','Criterion','Weight (%)','Must-have requirement','Evidence','Evidence status','Source name','Source URL','Source date','Follow-up question','System recommendation','User decision','Decision rationale','Source type','Date reviewed','Input to fix'];
   const rows=c.rows.map((x,i)=>{
     const L=used(x),all=f=>L.some(z=>f(z))?L.map(z=>f(z)||'-').join(' | '):'';
-    return[c.name,c.date,c.goal,CR[i][0],x.w,x.must?'Yes':'No',x.e,x.s||'Unassessed',all(z=>z.name.trim()),all(z=>webUrl(z.url)),all(z=>z.pub.trim()),x.q,d,c.act,c.next,all(z=>z.type),all(z=>z.rev)];
+    return[c.name,c.date,c.goal,CR[i][0],x.w,x.must?'Yes':'No',x.e,x.s||'Unassessed',all(z=>z.name.trim()),all(z=>webUrl(z.url)),all(z=>z.pub.trim()),x.q,d,c.act,c.next,all(z=>z.type),all(z=>z.rev),Object.values(check(x)).join(' ')];
   });
   return'\uFEFF'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
 }
@@ -491,10 +522,11 @@ function markdown(){
   const z=c.sources.filter(z=>z.name.trim()),g=gaps();
   return[`# ${or(c.name,'Unnamed candidate')}: partner scorecard`,'','## Candidate overview','',`- **Candidate:** ${or(c.name,'not entered')}`,`- **Evaluation date:** ${c.date||'not entered'}`,`- **Business objective:** ${or(c.goal,'not entered')}`,
   '','## Evidence assessment','','| Criterion | Weight | Must-have | Status | Evidence | Sources |','| --- | --- | --- | --- | --- | --- |',...c.rows.map((x,i)=>`| ${CR[i][0]} | ${x.w}% | ${x.must?'Yes':'No'} | ${x.s||'Unassessed'} | ${m(x.e)||'-'} | ${used(x).map(tagOf).join(', ')||'-'} |`),
+  ...(c.rows.some(bad)?['','Inputs to fix:','',...c.rows.flatMap((x,i)=>Object.values(check(x)).map(e=>`- **${CR[i][0]}:** ${m(e)}`))]:[]),
   '','## Priority questions','',...(g.length?g.map((x,i)=>`${i+1}. **${x.name}** (${x.s}${x.must?', must-have':''}): ${m(x.q)||'no question written yet'}`):['No open questions.']),
   '','## Screening recommendation','',`**${d}**`,'',m(why),'','Evidence coverage, not vendor performance:','',...tally().map(x=>`- ${x.n}: ${amount(x)} – ${x.w}%`),
   '','## Final decision','',`- **Decision:** ${c.act||'not chosen'}`,`- **Reason and next step:** ${or(c.next,'not entered')}`,
-  '','## Sources','',...(z.length?z.map(z=>`- **${tagOf(z)}** ${link(z)}${about(z)?'. '+m(about(z)):''}`):['No sources entered.']),''].join('\n');
+  '','## Sources','',...(z.length?z.map(z=>`- **${tagOf(z)}** ${link(z)}${about(z)?'. '+m(about(z)):''}`):['No sources entered.']),'','Evidence and sources are as entered by the user. The page has not verified them.',''].join('\n');
 }
 function route(){v=HASH[location.hash]||(viaPilot?'practice':'cmc');if(v==='cmc'&&locked()){v='practice';history.replaceState(null,'','#practice')}draw()}
 document.addEventListener('input',e=>{

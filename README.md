@@ -22,9 +22,14 @@ Nothing you type is sent to a server. Entries stay in the open page and are gone
 
 List each source once with its name, URL, publication date, date reviewed and type (Vendor, Customer, Independent or Other). Then link it to one or more criteria. A criterion can have several sources.
 
+Two sources count as the same document when their addresses match after normalization. The page ignores extra spaces, `http` or `https`, upper or lower case in the domain, `www.`, a closing slash, the position on the page (`#section`) and tracking parameters such as `utm_source`, `gclid` and `fbclid`. It keeps every other parameter, so `?id=1` and `?id=2` are different documents. The exports keep the address as it was entered.
+
+A source without a URL, such as a call or interview, is identified by its name, type and date. The date is the publication date or, if that is empty, the date reviewed.
+
 ## Export
 
 - **Export CSV** downloads one line per criterion in UTF-8 for Excel, Google Sheets and Notion. Several sources share a cell, separated by ` | `, in the same order in every source column. Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so that a spreadsheet does not run it as a formula.
+- The last CSV column, **Input to fix**, repeats the messages shown on the page. **Copy for Notion** and **Copy scorecard** list them too.
 - **Copy for Notion** copies the scorecard as Markdown.
 - **Copy scorecard** copies plain text.
 
@@ -45,12 +50,12 @@ The page tests these rules in order and shows the first one that applies.
 
 Required fields by status:
 
-- **Supported**: evidence, plus at least one customer or independent source.
+- **Supported**: evidence, plus at least one customer or independent source. A document that is also listed as a vendor source does not count.
 - **Partial**: evidence and at least one source.
 - **Unknown**: a question to ask.
-- **Conflict**: a description of the disagreement and two different sources.
+- **Conflict**: a description of the disagreement and at least two different sources. Each linked source needs a name and a type, plus a valid URL or a date.
 
-The page checks that fields are filled in. It does not verify the evidence, and it never treats missing public information as a sign of weak ability.
+The page checks that fields are filled in. It compares sources only to find duplicates. It does not verify that a source is genuine or independent or that the evidence is true, and it never treats missing public information as a sign of weak ability.
 
 ## Weights and must-haves
 
