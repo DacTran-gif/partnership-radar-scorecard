@@ -35,7 +35,7 @@ A source without a URL, such as a call or interview, is identified by its name, 
 ## Export
 
 - **Export CSV** downloads one line per criterion in UTF-8 for Excel, Google Sheets and Notion. Several sources share a cell, separated by ` | `, in the same order in every source column. Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so that a spreadsheet does not run it as a formula. Short answers that a spreadsheet would change, such as `1/2`, `007` or `30%`, get one too.
-- The CSV column **Input to fix** repeats the messages shown on the page. **Copy for Notion** and **Copy scorecard** list them too.
+- The CSV column **Input to fix** repeats the messages shown on the page. Missing candidate information and a wrong total weight concern the whole scorecard, so they appear in all six lines. **Copy for Notion** and **Copy scorecard** list them too.
 - **Copy for Notion** copies the scorecard as Markdown.
 - **Copy scorecard** copies plain text.
 - An unfinished scorecard can be saved as a draft or exported. Every export then says **Incomplete assessment**. In the CSV this is the column **Assessment status**. Every export also names the tool version. In the CSV that is the last column, **Tool version**.
@@ -61,6 +61,7 @@ Required fields by status:
 - **Partial**: evidence and at least one source.
 - **Unknown**: a question to ask.
 - **Conflict**: a description of the disagreement and at least two different sources. Each linked source needs a name and a type, plus a valid URL or a date.
+- **Must-have that is Partial, Unknown or Conflict**: a question for the first call as well.
 
 The page checks that fields are filled in. It compares sources only to find duplicates. It does not verify that a source is genuine or independent or that the evidence is true, and it never treats missing public information as a sign of weak ability.
 

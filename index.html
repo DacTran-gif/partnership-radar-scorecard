@@ -181,7 +181,7 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 <div><dt><span class="st" data-s="Partial">Partial</span></dt><dd>Only the vendor says it, or it covers part of the need.</dd><dd>Needs evidence and its source.</dd></div>
 <div><dt><span class="st" data-s="Unknown">Unknown</span></dt><dd>No source you have read covers it. It does not mean the company lacks the ability.</dd><dd>Needs a question.</dd></div>
 <div><dt><span class="st" data-s="Conflict">Conflict</span></dt><dd>Two sources disagree.</dd><dd>Needs a description and two different sources, each with a type.</dd></div></dl>
-<p>The page checks that fields are filled in and that two conflicting sources are not the same document. It cannot check that a source is genuine or independent, or that the evidence is true.</p></details>
+<p>A must-have that is not Supported also needs a question. The page checks that fields are filled in and that two conflicting sources are not the same document. It cannot check that a source is genuine or independent, or that the evidence is true.</p></details>
 
 <details class="defs" id="why-p"><summary id="why-w">Why these weights?</summary><p>These are suggested weights for a cross-border software project. They follow the author’s view of what matters most in this situation. No empirical research has confirmed them.</p><dl>
 <dt>Strategic fit, 25%</dt><dd>If the partner’s work does not match your product, the other criteria matter less.</dd>
@@ -209,7 +209,7 @@ input,textarea,select,td :is(input,textarea,select),.card :is(input,select),#nex
 <div class="off" id="cov-off" hidden><p>Evidence coverage is temporarily unavailable. Adjust the total weight to 100% to view the results.</p><button data-restore type="button">Restore default weights</button></div>
 <div class="bar" id="bar" role="img"></div>
 <table class="cov"><tbody id="cov"></tbody></table><p class="cap" id="cov-c">This chart represents evidence coverage, not vendor performance.</p></section>
-<section class="mine" aria-labelledby="fh"><h3><span id="fh">My final decision</span> <span class="tag" id="fh-t"></span></h3><select id="final" aria-labelledby="fh"></select><p id="final-p"></p><p class="cap" id="final-n"></p><label for="next">Reason and next step</label><textarea id="next" maxlength="600"></textarea><p id="next-p" class="ro"></p></section></div></div></section>
+<section class="mine" aria-labelledby="fh"><h3 id="fh">Your Decision</h3><select id="final" aria-labelledby="fh"></select><p id="final-p"></p><p class="cap" id="final-n"></p><label for="next">Reason and next step</label><textarea id="next" maxlength="600"></textarea><p id="next-p" class="ro"></p></section></div></div></section>
 
 <section class="pilot" id="pilot" hidden><h2>Your decision and feedback</h2>
 <fieldset><legend>1. Based on your evaluation, what would you do next? <small>Required</small></legend><div class="opts" id="o-act"></div></fieldset>
@@ -365,6 +365,7 @@ function check(x){
     if(!outside.length)E.a='Supported needs a customer or independent source. Link one, set its type, or choose Partial.';
     else if(outside.every(twin))E.a=`${tagOf(outside[0])} points to the same document as ${tagOf(twin(outside[0]))}, which is a vendor source. Link a different source, or choose Partial.`;
   }
+  if(x.must&&x.s!=='Supported'&&!x.q.trim())E.q='This must-have is not verified. Write a question for the first call.';
   return E;
 }
 // A must-have is open until it is Supported. The rules below already keep any open criterion off the shortlist.
@@ -373,6 +374,8 @@ const bad=x=>Object.keys(check(x)).length>0;
 // Returns [recommendation, explanation]. The order of the tests matters.
 // Evaluate a Partner needs a named candidate, an objective and a date. The CMC Global views have theirs built in.
 const NEED={name:'Please enter the candidate’s name.',goal:'Please describe your business objective.',date:'Please select an evaluation date.'};
+// Problems that concern the whole scorecard, not one criterion.
+const general=()=>[...metaBad().map(k=>NEED[k]),...(total()===100?[]:[`The weights add up to ${total()}%, not 100%.`])];
 const metaBad=()=>v!=='mine'?[]:Object.keys(NEED).filter(k=>k==='date'?!/^\d{4}-\d\d-\d\d$/.test(cur().date):!cur()[k].trim());
 // Exports carry this label until every required input is complete.
 const PART='Incomplete assessment',partial=()=>['Assessment incomplete','Review your inputs'].includes(decide()[0]);
@@ -504,7 +507,7 @@ function draw(){
 <td><textarea ${at('q','q',i,'Question about')} maxlength="400">${esc(x.q)}</textarea>${er('q',i)}</td>`}</tr>`).join('');
   $('goal').hidden=v!=='practice';$('src').hidden=v!=='cmc';$('req').hidden=v==='mine';$('meta').hidden=v!=='mine';$('facts').hidden=$('pilot').hidden=v!=='practice';
   for(const k of['name','goal','date'])$('m-'+k).value=c[k];
-  $('next').value=c.next;$('final').innerHTML='<option value="">Choose</option>'+opt(ASK.act,c.act);const ro=v==='cmc';$('final').hidden=v!=='mine';$('final-p').hidden=v==='mine';$('next').hidden=$('reset').hidden=ro;$('next-p').hidden=$('cta').hidden=!ro;$('fh-t').textContent=ro?'From the author':'From you';$('more').open=false;
+  $('next').value=c.next;$('final').innerHTML='<option value="">Choose</option>'+opt(ASK.act,c.act);const ro=v==='cmc';$('final').hidden=v!=='mine';$('final-p').hidden=v==='mine';$('next').hidden=$('reset').hidden=ro;$('next-p').hidden=$('cta').hidden=!ro;put('fh',ro?'Author’s Decision':'Your Decision');$('more').open=false;
   $('mode').innerHTML=ro?'<span class="tag">Read only</span> This is the author’s worked example.':'Fill in the outlined boxes. Leave out personal data and confidential company information.';$('improve').value=c.improve;for(const k in ASK)for(const x of document.getElementsByName(k))x.checked=x.value===c[k];
   $('copy').textContent=v==='practice'?'Copy my answers':'Copy scorecard';$('mwrap').hidden=true;resetLabel();
   $('csv').hidden=$('notion').hidden=v==='practice';$('save2').hidden=v!=='mine';
@@ -515,7 +518,7 @@ function draw(){
 function text(){
   const c=cur(),o=[v==='practice'?TOOL+': Try the Scorecard, CMC Global':title()];
   if(partial())o.push('Status: '+PART);
-  if(v==='mine'){o.push('Candidate: '+(c.name.trim()||'not entered'),'Business objective: '+(c.goal.trim().replace(/\s+/g,' ')||'not entered'),'Evaluation date: '+(c.date?longDate(c.date):'not entered'));for(const k of metaBad())o.push('To fix: '+NEED[k])}
+  if(v==='mine'){o.push('Candidate: '+(c.name.trim()||'not entered'),'Business objective: '+(c.goal.trim().replace(/\s+/g,' ')||'not entered'),'Evaluation date: '+(c.date?longDate(c.date):'not entered'));for(const m of general())o.push('To fix: '+m)}
   const[d,why]=recommend();
   o.push('','Screening recommendation (system): '+d,'Why: '+why,'',coverage()[0],...coverage()[1].map(x=>'  '+x),'');
   if(v!=='practice')o.push((v==='cmc'?'Final decision by the author: ':'My final decision: ')+(c.act||'not chosen'));
@@ -544,7 +547,7 @@ function csv(){
   const head=['Candidate name','Evaluation date','Business objective','Criterion','Weight (%)','Must-have requirement','Evidence','Evidence status','Source name','Source URL','Source date','Follow-up question','System recommendation','User decision','Decision rationale','Source type','Date reviewed','Input to fix','Assessment status','Tool version'];
   const rows=c.rows.map((x,i)=>{
     const L=used(x),all=f=>L.some(z=>f(z))?L.map(z=>f(z)||'-').join(' | '):'';
-    return[c.name,c.date,c.goal,CR[i][0],x.w,x.must?'Yes':'No',x.e,x.s||'Unassessed',all(z=>z.name.trim()),all(z=>webUrl(z.url)),all(z=>z.pub.trim()),x.q,d,c.act,c.next,all(z=>z.type),all(z=>z.rev),Object.values(check(x)).join(' '),partial()?PART:'Complete assessment',TOOL];
+    return[c.name,c.date,c.goal,CR[i][0],x.w,x.must?'Yes':'No',x.e,x.s||'Unassessed',all(z=>z.name.trim()),all(z=>webUrl(z.url)),all(z=>z.pub.trim()),x.q,d,c.act,c.next,all(z=>z.type),all(z=>z.rev),[...general(),...(x.s?[]:['Choose a status.']),...Object.values(check(x))].join(' '),partial()?PART:'Complete assessment',TOOL];
   });
   return'\uFEFF'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
 }
@@ -554,7 +557,7 @@ function markdown(){
   const z=c.sources.filter(z=>z.name.trim()),g=gaps();
   return[`# ${or(c.name,'Unnamed candidate')}: partner scorecard`,...(partial()?['',`> **${PART}**`]:[]),'','## Candidate overview','',`- **Candidate:** ${or(c.name,'not entered')}`,`- **Evaluation date:** ${c.date||'not entered'}`,`- **Business objective:** ${or(c.goal,'not entered')}`,
   '','## Evidence assessment','','| Criterion | Weight | Must-have | Status | Evidence | Sources |','| --- | --- | --- | --- | --- | --- |',...c.rows.map((x,i)=>`| ${CR[i][0]} | ${x.w}% | ${x.must?'Yes':'No'} | ${x.s||'Unassessed'} | ${m(x.e)||'-'} | ${used(x).map(tagOf).join(', ')||'-'} |`),
-  ...(c.rows.some(bad)||metaBad().length?['','Inputs to fix:','',...metaBad().map(k=>'- '+NEED[k]),...c.rows.flatMap((x,i)=>Object.values(check(x)).map(e=>`- **${CR[i][0]}:** ${m(e)}`))]:[]),
+  ...(c.rows.some(bad)||general().length?['','Inputs to fix:','',...general().map(x=>'- '+x),...c.rows.flatMap((x,i)=>Object.values(check(x)).map(e=>`- **${CR[i][0]}:** ${m(e)}`))]:[]),
   '','## Priority questions','',...(g.length?g.map((x,i)=>`${i+1}. **${x.name}** (${x.s}${x.must?', must-have':''}): ${m(x.q)||'no question written yet'}`):['No open questions.']),
   '','## Screening recommendation','',`**${d}**`,'',m(why),'',coverage()[0],'',...coverage()[1].map(x=>'- '+x),
   '','## Final decision','',`- **Decision:** ${c.act||'not chosen'}`,`- **Reason and next step:** ${or(c.next,'not entered')}`,
