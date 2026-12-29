@@ -270,6 +270,8 @@ let st={cmc:fresh.cmc(),practice:fresh.practice(),mine:fresh.mine()},v='cmc',und
 const dirty=new Set();
 let behind=false; // true when Evaluate a Partner has changes that are not in the saved draft
 const touch=()=>{dirty.add(v);if(v==='mine')behind=true};
+// The stored draft was this form, and it is now deleted or replaced. The form is unsaved again.
+const lostDraft=()=>{if(known){dirty.add('mine');behind=true}known=false};
 
 // ---- Draft. One draft of Evaluate a Partner, written only when the user presses "Save draft".
 const KEY='partnership-radar:',str=x=>typeof x==='string'?x:'';
@@ -371,7 +373,6 @@ function check(x){
 // A must-have is open until it is Supported. The rules below already keep any open criterion off the shortlist.
 const open=x=>!!x.must&&['Partial','Unknown','Conflict'].includes(x.s);
 const bad=x=>Object.keys(check(x)).length>0;
-// Returns [recommendation, explanation]. The order of the tests matters.
 // Evaluate a Partner needs a named candidate, an objective and a date. The CMC Global views have theirs built in.
 const NEED={name:'Please enter the candidate’s name.',goal:'Please describe your business objective.',date:'Please select an evaluation date.'};
 // Problems that concern the whole scorecard, not one criterion.
@@ -379,6 +380,7 @@ const general=()=>[...metaBad().map(k=>NEED[k]),...(total()===100?[]:[`The weigh
 const metaBad=()=>v!=='mine'?[]:Object.keys(NEED).filter(k=>k==='date'?!/^\d{4}-\d\d-\d\d$/.test(cur().date):!cur()[k].trim());
 // Exports carry this label until every required input is complete.
 const PART='Incomplete assessment',partial=()=>['Assessment incomplete','Review your inputs'].includes(decide()[0]);
+// Returns [recommendation, explanation]. The order of the tests matters.
 function decide(){
   const r=cur().rows,names=f=>and(r.flatMap((x,i)=>f(x)?[CR[i][0]]:[])),is=k=>r.filter(x=>x.s===k).length,left=is(''),n=r.filter(open).length,must=n?`Do not shortlist yet: the must-have${n>1?'s':''} ${names(open)} ${n>1?'are':'is'} not verified. `:'';
   if(left)return['Assessment incomplete',left===6?'No criterion has a status yet. Choose one for each of the six criteria.':`${6-left} of 6 criteria have a status. Still to score: ${names(x=>!x.s)}.`];
@@ -441,7 +443,8 @@ const weighed=()=>total()===100;
 const weightLine=()=>{const n=total();return`Total weight: ${n}% — ${n===100?'Valid':n<100?100-n+'% remaining':'Exceeds by '+(n-100)+'%'}.`};
 const coverage=()=>[weighed()?'Evidence coverage, not vendor performance:':'Evidence coverage is unavailable. '+weightLine(),tally().map(x=>x.n+': '+amount(x)+(weighed()?` – ${x.w}%`:''))];
 const amount=x=>`${x.c} ${x.c===1?'criterion':'criteria'}`;
-const longDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s+'T00:00'))?new Date(s+'T00:00').toLocaleDateString('en-US',{dateStyle:'long'}):s.trim();
+// Some browsers read 2026-02-30 as March 2, so an impossible date stays as it was typed.
+const longDate=s=>{const d=new Date(s+'T00:00');return/^\d{4}-\d\d-\d\d$/.test(s)&&d.getDate()===+s.slice(8)?d.toLocaleDateString('en-US',{dateStyle:'long'}):s.trim()};
 const about=z=>[z.type&&'Type: '+z.type,z.pub.trim()&&'Published: '+longDate(z.pub),z.rev&&'Reviewed: '+longDate(z.rev)].filter(Boolean).join('. ');
 // Draws the Sources list.
 function cards(){
@@ -471,7 +474,7 @@ function summary(){
   const a=gaps(),li=x=>`<li><b>${x.n}</b><div>${x.name}${x.must?' <span class="tag">Must-have</span>':''} <span class="st" data-s="${x.s}">${x.s}</span></div><p${x.q?'':' class="none"'}>${esc(x.q)||'No question written yet.'}</p></li>`;
   html('ask',a.slice(0,3).map(li).join(''));html('ask2',a.slice(3).map(li).join(''));
   $('more').hidden=a.length<4;$('ask').hidden=!a.length;$('ask-0').hidden=a.length>0;
-  put('ask-0',c.rows.every(x=>x.s)?'No open gaps. Confirm the scope and dates on the call.':'Your open questions will appear here.');
+  put('ask-0',c.rows.some(bad)?'Complete the marked fields to see whether any questions are open.':c.rows.every(x=>x.s)?'No open gaps. Confirm the scope and dates on the call.':'Your open questions will appear here.');
   put('final-n',v==='cmc'?`This is the author’s own choice. The system’s result is “${d}”.`:`This is your own choice. The system’s result is “${d}”, and you can decide differently.`);
   put('final-p',c.act||'Answer question 1 below.');put('next-p',c.next);
   put('title',title());
@@ -509,7 +512,7 @@ function draw(){
   for(const k of['name','goal','date'])$('m-'+k).value=c[k];
   $('next').value=c.next;$('final').innerHTML='<option value="">Choose</option>'+opt(ASK.act,c.act);const ro=v==='cmc';$('final').hidden=v!=='mine';$('final-p').hidden=v==='mine';$('next').hidden=$('reset').hidden=ro;$('next-p').hidden=$('cta').hidden=!ro;put('fh',ro?'Author’s Decision':'Your Decision');$('more').open=false;
   $('mode').innerHTML=ro?'<span class="tag">Read only</span> This is the author’s worked example.':'Fill in the outlined boxes. Leave out personal data and confidential company information.';$('improve').value=c.improve;for(const k in ASK)for(const x of document.getElementsByName(k))x.checked=x.value===c[k];
-  $('copy').textContent=v==='practice'?'Copy my answers':'Copy scorecard';$('mwrap').hidden=true;resetLabel();
+  $('copy').textContent=copyLabel($('copy'));$('mwrap').hidden=true;resetLabel();
   $('csv').hidden=$('notion').hidden=v==='practice';$('save2').hidden=v!=='mine';
   $('restore').hidden=v!=='mine';$('w-msg').textContent='';
   note();draftBar();
@@ -546,19 +549,19 @@ function csv(){
   const cell=x=>{x=String(x).replace(/\r\n?/g,'\n').trim();if(/^[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(x)||alike(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
   const head=['Candidate name','Evaluation date','Business objective','Criterion','Weight (%)','Must-have requirement','Evidence','Evidence status','Source name','Source URL','Source date','Follow-up question','System recommendation','User decision','Decision rationale','Source type','Date reviewed','Input to fix','Assessment status','Tool version'];
   const rows=c.rows.map((x,i)=>{
-    const L=used(x),all=f=>L.some(z=>f(z))?L.map(z=>f(z)||'-').join(' | '):'';
+    const L=used(x),all=f=>L.some(z=>f(z))?L.map(z=>f(z)||'none').join(' | '):'';
     return[c.name,c.date,c.goal,CR[i][0],x.w,x.must?'Yes':'No',x.e,x.s||'Unassessed',all(z=>z.name.trim()),all(z=>webUrl(z.url)),all(z=>z.pub.trim()),x.q,d,c.act,c.next,all(z=>z.type),all(z=>z.rev),[...general(),...(x.s?[]:['Choose a status.']),...Object.values(check(x))].join(' '),partial()?PART:'Complete assessment',TOOL];
   });
   return'\uFEFF'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
 }
 function markdown(){
-  const c=cur(),[d,why]=recommend(),m=s=>String(s).trim().replace(/\s*\n\s*/g,' ').replace(/[\\`*_[\]|<]/g,'\\$&'),or=(s,z)=>m(s)||z;
+  const c=cur(),[d,why]=recommend(),m=s=>String(s).trim().replace(/\s*\n\s*/g,' ').replace(/[\\`*_~[\]|<]/g,'\\$&'),or=(s,z)=>m(s)||z;
   const link=z=>{const u=webUrl(z.url).replace(/\(/g,'%28').replace(/\)/g,'%29');return u?`[${m(z.name)}](${u})`:m(z.name)};
   const z=c.sources.filter(z=>z.name.trim()),g=gaps();
   return[`# ${or(c.name,'Unnamed candidate')}: partner scorecard`,...(partial()?['',`> **${PART}**`]:[]),'','## Candidate overview','',`- **Candidate:** ${or(c.name,'not entered')}`,`- **Evaluation date:** ${c.date||'not entered'}`,`- **Business objective:** ${or(c.goal,'not entered')}`,
   '','## Evidence assessment','','| Criterion | Weight | Must-have | Status | Evidence | Sources |','| --- | --- | --- | --- | --- | --- |',...c.rows.map((x,i)=>`| ${CR[i][0]} | ${x.w}% | ${x.must?'Yes':'No'} | ${x.s||'Unassessed'} | ${m(x.e)||'-'} | ${used(x).map(tagOf).join(', ')||'-'} |`),
   ...(c.rows.some(bad)||general().length?['','Inputs to fix:','',...general().map(x=>'- '+x),...c.rows.flatMap((x,i)=>Object.values(check(x)).map(e=>`- **${CR[i][0]}:** ${m(e)}`))]:[]),
-  '','## Priority questions','',...(g.length?g.map((x,i)=>`${i+1}. **${x.name}** (${x.s}${x.must?', must-have':''}): ${m(x.q)||'no question written yet'}`):['No open questions.']),
+  '','## Priority questions','',...(g.length?g.map((x,i)=>`${i+1}. **${x.name}** (${x.s}${x.must?', must-have':''}): ${m(x.q)||'no question written yet'}`):[c.rows.some(x=>!x.s||bad(x))?'No questions yet. Some criteria are not complete.':'No open questions.']),
   '','## Screening recommendation','',`**${d}**`,'',m(why),'',coverage()[0],'',...coverage()[1].map(x=>'- '+x),
   '','## Final decision','',`- **Decision:** ${c.act||'not chosen'}`,`- **Reason and next step:** ${or(c.next,'not entered')}`,
   '','## Sources','',...(z.length?z.map(z=>`- **${tagOf(z)}** ${link(z)}${about(z)?'. '+m(about(z)):''}`):['No sources entered.']),'','Weights prioritize verification questions. They do not represent an overall vendor quality score.','','Evidence and sources are as entered by the user. The page has not verified them.','','Exported from '+TOOL+'.',''].join('\n');
@@ -578,7 +581,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.k==='w')t.value=cur().rows[t.dataset.i].w});
 // Another tab saved or deleted the draft.
-addEventListener('storage',e=>{if(e.key===KEY+'draft'||e.key===null){known=false;draftBar()}});
+addEventListener('storage',e=>{if(e.key===KEY+'draft'||e.key===null){lostDraft();draftBar()}});
 addEventListener('beforeunload',e=>{if(dirty.size)e.preventDefault()});
 // Sources: add, add from a criterion (which links it), remove.
 document.addEventListener('click',e=>{
@@ -608,7 +611,7 @@ $('d-del').addEventListener('click',()=>{
   const o=readDraft();
   if(o&&!confirm(`Delete the draft saved ${when(o.saved)}? This cannot be undone.`))return;
   try{localStorage.removeItem(KEY+'draft')}catch{}
-  known=false;draftBar('The saved draft was deleted. The form on this page is unchanged.');
+  lostDraft();draftBar('The saved draft was deleted. The form on this page is unchanged.');
 });
 // Buttons, not links, because the address hash selects the view.
 const goTo=id=>{const e=$(id);e.scrollIntoView();e.focus({preventScroll:true})};
@@ -622,9 +625,11 @@ for(const b of document.querySelectorAll('[data-restore]'))b.addEventListener('c
   if(b.id!=='restore')$('cov-h').focus({preventScroll:true}); // this button has just been hidden
 });
 $('reset').addEventListener('click',()=>{if(undo?.v===v){st[v]=undo.d;undo=null;touch()}else{undo={v,d:st[v],l:'reset'};st[v]=fresh[v]();dirty.delete(v)}if(v==='mine')known=false;draw()});
+const copyLabel=b=>b.id==='notion'?'Copy for Notion':v==='practice'?'Copy my answers':'Copy scorecard';
+let copied; // timer that turns "Copied" back into the label
 async function copyOut(b,s){
-  const l=b.textContent;$('mwrap').hidden=true;
-  try{await navigator.clipboard.writeText(s);dirty.delete(v);b.textContent='Copied';setTimeout(()=>{if(b.textContent==='Copied')b.textContent=l},1800)}
+  const from=v;$('mwrap').hidden=true;
+  try{await navigator.clipboard.writeText(s);dirty.delete(from);clearTimeout(copied);for(const x of[$('copy'),$('notion')])x.textContent=copyLabel(x);b.textContent='Copied';copied=setTimeout(()=>b.textContent=copyLabel(b),1800)}
   catch{$('mwrap').hidden=false;$('manual').value=s;$('manual').focus();$('manual').select()}
 }
 $('copy').addEventListener('click',async()=>{

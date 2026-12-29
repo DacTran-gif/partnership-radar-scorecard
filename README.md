@@ -34,7 +34,7 @@ A source without a URL, such as a call or interview, is identified by its name, 
 
 ## Export
 
-- **Export CSV** downloads one line per criterion in UTF-8 for Excel, Google Sheets and Notion. Several sources share a cell, separated by ` | `, in the same order in every source column. Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so that a spreadsheet does not run it as a formula. Short answers that a spreadsheet would change, such as `1/2`, `007` or `30%`, get one too.
+- **Export CSV** downloads one line per criterion in UTF-8 for Excel, Google Sheets and Notion. Several sources share a cell, separated by ` | `, in the same order in every source column. A detail that one of them lacks shows as `none`. Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so that a spreadsheet does not run it as a formula. Short answers that a spreadsheet would change, such as `1/2`, `007` or `30%`, get one too.
 - The CSV column **Input to fix** repeats the messages shown on the page. Missing candidate information and a wrong total weight concern the whole scorecard, so they appear in all six lines. **Copy for Notion** and **Copy scorecard** list them too.
 - **Copy for Notion** copies the scorecard as Markdown.
 - **Copy scorecard** copies plain text.
