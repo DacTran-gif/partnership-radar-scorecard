@@ -8,8 +8,8 @@
 
 ## Nguyên tắc bắt buộc
 
-1. Giữ toàn bộ nội dung giao diện bằng tiếng Anh.
-2. Giữ nhận diện VN–TW và bảng màu Version 04 (biến màu ở đầu `style.css`): navy `#0b2350`, xanh `#1a51ba`, nền `#f3f6fb`, thẻ trắng, phông Inter. Vàng hổ phách `#febd54` chỉ dùng trên nền navy. Sáu màu trạng thái mang nghĩa riêng, luôn đi kèm chữ và biểu tượng.
+1. Giao diện mặc định bằng tiếng Anh, có thêm bản tiếng Trung phồn thể (văn phong Đài Loan). Tiếng Anh là bản gốc: khi sửa hoặc thêm câu chữ, cập nhật cả `assets/js/zh-Hant.js`.
+2. Giữ nhận diện VN–TW và bảng màu Version 04 (biến màu ở đầu `style.css`): navy `#0b2350`, xanh `#1a51ba`, nền `#f3f6fb`, thẻ trắng, phông Inter. Vàng hổ phách `#febd54` chỉ dùng trên nền navy, trừ cửa sổ sáng đèn và đường nối trong hình skyline. Sáu màu trạng thái mang nghĩa riêng, luôn đi kèm chữ và biểu tượng.
 3. Duy trì ba chế độ: Public Example, Practice Case và My Candidate. Hai chế độ đầu giữ khung gốc (sáu tiêu chí, bốn trạng thái, trọng số 25/20/20/15/10/10). My Candidate dùng khung mới (bảy tiêu chí, sáu trạng thái).
 4. Không thay đổi hoặc tự tạo thêm dữ liệu thực tế về CMC Global.
 5. Không bổ sung dữ liệu giả, đánh giá giả hoặc kết quả khảo sát chưa được thực hiện.
@@ -35,7 +35,9 @@ Không có bước build. Mở `index.html` bằng trình duyệt để chạy, 
 
 - `index.html`: cấu trúc trang và nội dung cố định
 - `assets/css/style.css`: màu sắc, bố cục, giao diện tablet và mobile
-- `assets/js/i18n.js`: lớp ngôn ngữ, chờ bản dịch tiếng Trung phồn thể
+- `assets/img/skyline-*.svg`: hình minh họa TP.HCM và Đài Bắc, vẽ mới, chỉ để trang trí. Đầu trang và chân trang, mỗi nơi một bản sáng và một bản tối. Hình không được đè lên chữ hoặc nút
+- `assets/js/zh-Hant.js`: bản dịch tiếng Trung phồn thể, mỗi dòng là câu tiếng Anh và câu dịch
+- `assets/js/i18n.js`: lớp ngôn ngữ, chọn ngôn ngữ và dịch trang. Chữ trên nút cố định phải đổi bằng `label()`, không gán `textContent`, để đổi ngôn ngữ không bỏ sót
 - `assets/js/config.js`: phiên bản, tiêu chí, trọng số, trạng thái, ngưỡng quyết định (`RULES`), sáu mức khuyến nghị (`LEVELS`), câu hỏi khảo sát, dữ liệu CMC Global
 - `assets/js/rules.js`: trường bắt buộc, nguồn trùng, khuyến nghị, thứ tự câu hỏi, cảnh báo. Không đọc hoặc sửa giao diện
 - `assets/js/state.js`: dữ liệu đang giữ trong trang, các hồ sơ đã lưu, chuyển đổi bản nháp cũ
@@ -53,6 +55,13 @@ Phiên bản hiện tại: Prototype Version 04. Tên tab hiển thị và hash 
 - Practice (Practice Case): `#practice`, link pilot `?pilot`
 - New Assessment (My Candidate): `#my-candidate`
 - About & Methodology: `#about`
+
+Ngôn ngữ và màn hình đầu:
+
+- `?lang=zh-Hant` mở tiếng Trung. Nút trên đầu trang đổi ngôn ngữ mà không tải lại trang và giữ nguyên hash, `?pilot`, nội dung đang nhập.
+- Giá trị lưu và so sánh luôn là tiếng Anh. Chỉ dịch khi hiển thị. Không dịch nội dung người dùng nhập.
+- Thư hỏi đối tác và câu trả lời pilot ở Practice luôn bằng tiếng Anh.
+- New Assessment mở ở Quick Screening. Kết quả chỉ hiện sau khi chọn trạng thái đầu tiên. Practice vẫn hiện kết quả từ đầu để câu trả lời pilot so sánh được.
 
 ## Quy tắc quyết định
 

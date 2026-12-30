@@ -8,10 +8,10 @@ function brief(c, d) {
     src = x =>
       used(c, x).length
         ? ` (${used(c, x)
-            .map(z => `${tagOf(c, z)}: ${z.name.trim() || tr('unnamed source')}`)
-            .join('; ')})`
+            .map(z => `${tagOf(c, z)}${tr(': ')}${z.name.trim() || tr('unnamed source')}`)
+            .join(tr('; '))})`
         : '',
-    line = x => `${nameOf(c, x)}: ${x.e.trim() || tr('no evidence written')}${src(x)}`,
+    line = x => `${nameOf(c, x)}${tr(': ')}${say(x.e.trim()) || tr('no evidence written')}${src(x)}`,
     pick = f => c.rows.filter(x => applies(x) && !bad(c, x) && f(x)).map(line),
     f = d.facts,
     critical = [...new Set([...f.incompatible, ...f.conflicts, ...f.claimed, ...f.mustOpen])],
@@ -34,7 +34,7 @@ function brief(c, d) {
         tr('Screening recommendation: {name}. {why}', { name: tr(d.name), why: d.why }),
       ],
     },
-    { h: tr('Business objective'), items: or(c.goal) },
+    { h: tr('Business objective'), items: or(say(c.goal)) },
     { h: tr('Partnership opportunities'), tag: 'assume', items: or(c.opp) },
     {
       h: tr('Confirmed by a customer or independent source'),
@@ -49,13 +49,13 @@ function brief(c, d) {
     {
       h: tr('Critical information gaps'),
       items: critical.length
-        ? critical.map(x => `${nameOf(c, x)}: ${statusText(c, x)}${x.must ? ` (${tr('must-have')})` : ''}`)
+        ? critical.map(x => `${nameOf(c, x)}${tr(': ')}${statusText(c, x)}${x.must ? ` (${tr('must-have')})` : ''}`)
         : [tr('No conflict and no open must-have.')],
     },
     {
       h: tr('Prioritized questions'),
       ordered: true,
-      items: q.length ? q.map(x => `${x.name}: ${x.q}`) : [tr('No open questions.')],
+      items: q.length ? q.map(x => `${x.name}${tr(': ')}${both(x.q)}`) : [tr('No open questions.')],
     },
     { h: tr('What we can offer'), items: or(c.offer) },
     { h: tr('What the partner may want'), tag: 'assume', items: or(c.want) },
@@ -95,18 +95,19 @@ const briefText = (c, d) =>
     tr('Made with {tool}.', { tool: TOOL }),
   ].join('\n');
 // For asking in writing before a meeting: the objective and the open questions, without the evaluation.
+// The partner reads this one, so it is always in English.
 const requestText = c =>
   [
-    tr('Hello,'),
+    'Hello,',
     '',
     c.goal.trim()
-      ? tr('We are looking for a partner in Vietnam. Our objective: {goal}', { goal: c.goal.trim() })
-      : tr('We are looking for a partner in Vietnam.'),
-    tr('Before we suggest a meeting, could you answer these questions in writing?'),
+      ? 'We are looking for a partner in Vietnam. Our objective: ' + c.goal.trim()
+      : 'We are looking for a partner in Vietnam.',
+    'Before we suggest a meeting, could you answer these questions in writing?',
     '',
     ...gaps(c)
       .filter(x => x.q)
       .map((x, i) => `${i + 1}. ${x.q}`),
     '',
-    tr('Thank you.'),
+    'Thank you.',
   ].join('\n');

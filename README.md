@@ -5,7 +5,9 @@
 
 **[Open the website](https://dactran-gif.github.io/partnership-radar-scorecard/)** · Prototype Version 04 · by Tran Dang Minh Dac
 
-![The CMC Global example: the recommendation, the must-haves and the priority questions](docs/screenshots/1-overview.png)
+The website is in English and Traditional Chinese (繁體中文). The button at the top switches the language.
+
+![The first screen: what the tool does, two buttons and the CMC Global example](docs/screenshots/1-overview.png)
 
 **On this page:** [About](#about-the-project) · [What is on the website](#what-is-on-the-website) · [How to use it](#how-to-use-it) · [Course knowledge](#how-i-applied-the-course) · [Folders](#folders-and-files) · [Rules in detail](#rules-in-detail) · [Limits](#limits) · [Course project](#a-course-project)
 
@@ -26,7 +28,7 @@ It does not rank vendors or score their quality.
 
 | View | What it is for |
 |---|---|
-| [**Example**](https://dactran-gif.github.io/partnership-radar-scorecard/#cmc-global) | A finished, read-only scorecard for CMC Global, based on one published case study |
+| [**Example**](https://dactran-gif.github.io/partnership-radar-scorecard/#cmc-global) | The first screen, with a finished, read-only scorecard for CMC Global based on one published case study |
 | [**Practice**](https://dactran-gif.github.io/partnership-radar-scorecard/#practice) | The same facts with a blank scorecard to fill in, followed by a short survey |
 | [**New Assessment**](https://dactran-gif.github.io/partnership-radar-scorecard/#my-candidate) | Your own candidates, with your own weights and must-haves, saved in your browser |
 | [**About & Methodology**](https://dactran-gif.github.io/partnership-radar-scorecard/#about) | The rules, the weights, the marketing strategy, privacy and AI disclosure |
@@ -47,13 +49,13 @@ Weights decide which gaps to verify first. They are my suggestion for a cross-bo
 
 ## How to use it
 
-Start with **Example** to see a finished scorecard. Then open **New Assessment** and follow these steps.
+The first screen shows a finished scorecard. Press **See the evidence for all six criteria** to read what is behind it. Then press **Screen a partner** and follow these steps.
 
 ### 1. Choose a mode and describe the candidate
 
-**Quick Screening** asks only for a status per criterion. It verifies nothing, so it never recommends a shortlist. **Detailed Assessment** adds evidence, sources and questions. You can switch between them at any time and keep what you entered.
+**Quick Screening** opens first and asks only for a status per criterion. It verifies nothing, so it never recommends a shortlist. **Detailed Assessment** adds evidence, sources and questions. You can switch between them at any time and keep what you entered.
 
-![New Assessment: the two modes, the progress bar, the candidate information and the sources](docs/screenshots/2-new-assessment.png)
+![New Assessment: the two modes, the progress bar, the candidate information and the criteria](docs/screenshots/2-new-assessment.png)
 
 ### 2. Assess the criteria
 
@@ -72,7 +74,7 @@ Each criterion is a row that opens when you need it. Note what the evidence says
 
 ### 3. Read the results and decide
 
-The results show the screening recommendation and the reasons for it, the must-haves, the evidence coverage, the priority questions and your own decision. The page recommends, but **you decide**. It warns you when your decision does not match an open or failed must-have.
+The results appear once you choose the first status. They show the screening recommendation and the reasons for it, the must-haves, the evidence coverage, the priority questions and your own decision. The page recommends, but **you decide**. It warns you when your decision does not match an open or failed must-have.
 
 ![The results of the CMC Global example: the recommendation is Contact for clarification](docs/screenshots/4-results.png)
 
@@ -120,9 +122,11 @@ partnership-radar-scorecard/
 │   ├── css/
 │   │   └── style.css       colors, layout, tablet and phone views
 │   ├── img/
-│   │   └── icon.svg        browser tab icon
+│   │   ├── icon.svg        browser tab icon
+│   │   └── skyline-*.svg   Ho Chi Minh City and Taipei, for the top and the footer, light and dark
 │   └── js/
-│       ├── i18n.js         language layer, ready for Traditional Chinese
+│       ├── zh-Hant.js      the Traditional Chinese translation
+│       ├── i18n.js         language layer: chooses the language and translates the page
 │       ├── config.js       version, criteria, weights, statuses, decision rules, CMC Global case
 │       ├── rules.js        required fields, duplicate sources, recommendation, question order
 │       ├── state.js        what the page holds in memory, and the saved assessments
@@ -243,9 +247,18 @@ Add `?pilot` to the page address to open this view directly. Example then stays 
 </details>
 
 <details>
-<summary><b>Adding Traditional Chinese</b></summary>
+<summary><b>Languages</b></summary>
 
-The page is in English only. The code is ready for a second language: add an entry to `LANGS` in `assets/js/i18n.js` that maps each English text to its translation, then open the page with `?lang=zh-Hant`. Text without a translation stays in English. The exports stay in English for now.
+The page opens in English. The button at the top changes to Traditional Chinese and back without a reload, so your entries stay. To share the Chinese version, add `?lang=zh-Hant` to the address, for example [this link](https://dactran-gif.github.io/partnership-radar-scorecard/?lang=zh-Hant).
+
+![The first screen in Traditional Chinese](docs/screenshots/7-chinese.png)
+
+- The page never translates what you type.
+- The call brief, the scorecard and the exports follow the language of the page.
+- The written request to a partner is always in English. Suggested questions show the English version next to the Chinese one.
+- Practice answers are always copied in English, so answers from both languages can be compared. Answers from the Chinese page add the line `Page language: zh-Hant`.
+
+The translation was made with AI assistance and has not been reviewed by a native speaker yet. To correct it, edit `assets/js/zh-Hant.js`, which lists each English text with its translation. Text without a translation stays in English.
 
 </details>
 

@@ -41,6 +41,7 @@
             <b>Partnership Radar</b>
           </div>
         </div>
+        <button id="lang" type="button" lang="zh-Hant" data-lang>繁體中文</button>
         <nav class="tabs" aria-label="Main">
           <a href="#cmc-global" data-v="cmc">Example</a>
           <a href="#practice" data-v="practice">Practice</a>
@@ -48,32 +49,28 @@
           <a href="#my-candidate" data-v="mine" class="cta" id="nav-new">New Assessment</a>
         </nav>
       </div>
-      <div class="hero" id="hero">
-        <div class="w">
-          <p class="lead">Find the right implementation partner in Vietnam.</p>
-          <p>Screen potential partners, identify evidence gaps, and prepare your first business conversation.</p>
-        </div>
-      </div>
     </header>
 
     <main class="w" id="work">
-      <section class="head">
+      <section class="head" id="top">
         <div>
-          <h1 id="title">Should we contact CMC Global?</h1>
+          <h1 id="title">Find the right implementation partner in Vietnam.</h1>
           <p id="lead-cmc">
-            <span class="tag">Read only</span> <span class="tag">Original six-criterion framework</span> A worked
-            example from one company account. It is an illustration, not an endorsement.
+            Answer a few questions about a company. You get a clear next step, the questions to ask and a brief for your
+            first call.
           </p>
           <p id="lead-practice" hidden>
-            <span class="tag">Original six-criterion framework</span> Read six facts, score six criteria and answer four
-            short questions. Only question 3 is optional.
+            Read six facts, score six criteria and answer four short questions. Only question 3 is optional.
           </p>
           <p id="lead-mine" hidden>
-            <span class="tag">Updated seven-criterion framework</span> Record what you know. The page shows what is
-            missing and what to do next.
+            Choose what you know about a company. You get a next step and the questions to ask.
           </p>
+          <div class="go" id="go">
+            <a class="btn main" href="#my-candidate">Screen a partner</a>
+            <button id="start" type="button">See an example</button>
+            <p>Free, no sign-up. Nothing you type is sent.</p>
+          </div>
         </div>
-        <button id="start" class="main" type="button">Review Assessment</button>
       </section>
 
       <section class="panel saved" id="saved" aria-labelledby="saved-h" hidden>
@@ -252,6 +249,7 @@
         <div class="ph">
           <h2 id="res-h">Results</h2>
           <button id="back" type="button" class="link">Back to the assessment</button>
+          <p id="ex-n">A worked example from one company account. It is an illustration, not an endorsement.</p>
         </div>
         <section class="panel over" aria-label="Candidate overview">
           <div>
@@ -259,7 +257,7 @@
             <p id="ov-g"></p>
             <p class="soft" id="ov-d"></p>
           </div>
-          <button id="brief-b" class="main" type="button">Prepare Call Brief</button>
+          <button id="brief-b" class="main" type="button"></button>
         </section>
         <div class="out">
           <div>
@@ -324,6 +322,7 @@
                 <ol class="qs" id="ask2"></ol>
               </details>
               <button id="mail" type="button">Copy as a written request</button>
+              <p class="soft" id="mail-n" hidden>The request is written in English. Your own text is not translated.</p>
             </section>
             <section class="panel" id="call" aria-labelledby="call-h" hidden>
               <h3 id="call-h">First-call preparation</h3>
@@ -398,6 +397,9 @@
         </div>
       </section>
 
+      <p class="soon" id="soon" hidden>Your result appears here once you choose a status for a criterion.</p>
+      <button id="evid" type="button" aria-controls="form" aria-expanded="false" hidden></button>
+
       <section class="pilot" id="pilot" hidden>
         <h2>Your decision and feedback</h2>
         <fieldset>
@@ -428,7 +430,7 @@
       <section class="acts" aria-label="Save and export">
         <p id="note"></p>
         <div>
-          <a class="btn main" id="cta" href="#my-candidate">Start your own assessment</a>
+          <a class="btn main" id="cta" href="#my-candidate">Screen a partner</a>
           <button id="reset" type="button">Reset this case</button>
           <button id="save2" data-save type="button">Save Draft</button>
           <button id="csv" type="button">Export CSV</button>
@@ -445,14 +447,18 @@
     </main>
 
     <main class="w about" id="about-v" hidden>
-      <h1 tabindex="-1" id="about-h">About &amp; Methodology</h1>
-      <nav class="toc" aria-label="On this page">
-        <button type="button" class="link" data-to="ab-project">The project</button
-        ><button type="button" class="link" data-to="ab-rules">How it decides</button
-        ><button type="button" class="link" data-to="ab-weights">Criteria and weights</button
-        ><button type="button" class="link" data-to="strategy">Marketing strategy</button
-        ><button type="button" class="link" data-to="ab-privacy">Privacy and AI</button>
-      </nav>
+      <div class="head">
+        <div>
+          <h1 tabindex="-1" id="about-h">About &amp; Methodology</h1>
+          <nav class="toc" aria-label="On this page">
+            <button type="button" class="link" data-to="ab-project">The project</button
+            ><button type="button" class="link" data-to="ab-rules">How it decides</button
+            ><button type="button" class="link" data-to="ab-weights">Criteria and weights</button
+            ><button type="button" class="link" data-to="strategy">Marketing strategy</button
+            ><button type="button" class="link" data-to="ab-privacy">Privacy and AI</button>
+          </nav>
+        </div>
+      </div>
       <section class="panel" id="ab-project" tabindex="-1">
         <h2>The project</h2>
         <p>
@@ -637,6 +643,7 @@
     </dialog>
 
     <!-- Plain scripts that share one scope. The order matters: each file uses the ones above it. -->
+    <script src="assets/js/zh-Hant.js"></script>
     <script src="assets/js/i18n.js"></script>
     <script src="assets/js/config.js"></script>
     <script src="assets/js/rules.js"></script>

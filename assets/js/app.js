@@ -134,6 +134,9 @@ for (const b of document.querySelectorAll('[data-restore]'))
     if (b.id !== 'restore') $('cov-h').focus({ preventScroll: true }); // this button has just been hidden
   });
 
+// Changes the words on a button and keeps its text node, which localize() needs to find it again.
+const label = (b, s) => (b.firstChild.data = s);
+
 // ---- Saving. The browser stores something only after one of these buttons is pressed.
 const BLOCKED = 'This browser blocked saving. Use Export CSV or Copy for Notion to keep your work.';
 const leaving = () =>
@@ -173,8 +176,8 @@ function save() {
 for (const b of document.querySelectorAll('[data-save]'))
   b.addEventListener('click', () => {
     if (!save()) return;
-    b.textContent = tr('Saved');
-    setTimeout(() => (b.textContent = tr('Save Draft')), 1800);
+    label(b, tr('Saved'));
+    setTimeout(() => label(b, tr('Save Draft')), 1800);
   });
 $('new').addEventListener('click', () => {
   if (!leaving()) return;
@@ -228,7 +231,8 @@ $('reset').addEventListener('click', () => {
 });
 
 // ---- Moving around the page
-$('start').addEventListener('click', () => goTo($('assess')));
+$('start').addEventListener('click', () => goTo($('results')));
+$('evid').addEventListener('click', () => showEvidence(!evidence));
 $('back').addEventListener('click', () => goTo($('assess')));
 $('view').addEventListener('click', () => goTo($('results')));
 for (const b of document.querySelectorAll('[data-to]')) b.addEventListener('click', () => goTo($(b.dataset.to)));
@@ -236,17 +240,17 @@ addEventListener('resize', grow);
 document.fonts?.addEventListener?.('loadingdone', grow); // the web font can wrap lines differently
 
 // ---- Copying and exporting
-async function copyOut(b, s, label) {
+async function copyOut(b, s, after) {
   const from = v;
   $('mwrap').hidden = true;
   try {
     await navigator.clipboard.writeText(s);
-    if (label) dirty.delete(from); // the whole scorecard was copied
+    if (after) dirty.delete(from); // the whole scorecard was copied
     clearTimeout(b.timer);
     b.dataset.label ||= b.textContent;
-    b.textContent = tr('Copied');
+    label(b, tr('Copied'));
     b.timer = setTimeout(() => {
-      b.textContent = label ? label() : b.dataset.label;
+      label(b, after ? after() : b.dataset.label);
       delete b.dataset.label;
     }, 1800);
   } catch {
@@ -331,6 +335,21 @@ $('brief-d').addEventListener('click', () =>
   download(briefText(cur(), verdict()), 'text/plain;charset=utf-8', `call-brief-${fileName(cur().name)}.txt`),
 );
 
+// Changes the language in place, so nothing the user typed is lost. The address keeps the choice and can be shared.
+$('lang').addEventListener('click', () => {
+  for (const b of document.querySelectorAll('[data-label]')) {
+    clearTimeout(b.timer); // a button that still says “Copied” gets its own words back below
+    delete b.dataset.label;
+  }
+  const u = new URL(location.href);
+  setLang($('lang').lang);
+  if (LANG === 'en') u.searchParams.delete('lang');
+  else u.searchParams.set('lang', LANG);
+  history.replaceState(null, '', u.href.replace(/([?&][^=&#]+)=(?=[&#]|$)/g, '$1')); // "?pilot" stays as it was
+  localize(document.body);
+  constant();
+  draw(true);
+});
 addEventListener('hashchange', () => {
   undo = null;
   $('brief').close();

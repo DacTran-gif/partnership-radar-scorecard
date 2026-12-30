@@ -4,7 +4,7 @@ const keysOf = c => Object.keys(FRAMEWORKS[c.fw].weights);
 const crit = (c, i) => CRITERIA[keysOf(c)[i]];
 const nameOf = (c, x) => tr(crit(c, c.rows.indexOf(x)).name);
 const total = c => c.rows.reduce((a, x) => a + x.w, 0);
-const and = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + tr(' and ') + a.at(-1));
+const and = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(tr(', ')) + tr(' and ') + a.at(-1));
 
 // ---- Sources. This compares what the user typed. It cannot tell whether a source is genuine or independent.
 const webUrl = s => {
@@ -203,7 +203,7 @@ const pct = n => Math.round(n) + '%';
 function decide(c) {
   const f = facts(c),
     names = L => and(L.map(x => nameOf(c, x))),
-    out = (level, ...why) => ({ level, ...LEVELS[level], why: why.filter(Boolean).join(' '), facts: f }),
+    out = (level, ...why) => ({ level, ...LEVELS[level], why: why.filter(Boolean).join(tr(' ')), facts: f }),
     left = unscored(c),
     fix = toFix(c);
   // 1. A confirmed incompatibility decides, even when other criteria are still empty.

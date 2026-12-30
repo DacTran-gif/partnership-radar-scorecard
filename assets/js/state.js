@@ -110,7 +110,10 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
     for (const k of ['draft', 'mine', 'practice', 'cmc', 'pilot', 'seen', 'test']) localStorage.removeItem(KEY + k);
   } catch {}
 })();
-const mineBlank = () => JSON.stringify({ ...st.mine, id: '', stamp: '' }) === JSON.stringify(fresh.mine());
+const mineBlank = () => {
+  const d = fresh.mine();
+  return JSON.stringify({ ...st.mine, id: '', stamp: '', mode: d.mode }) === JSON.stringify(d);
+};
 // The saved copy of the open form was deleted. The form is unsaved again.
 function lost() {
   if (st.mine.id && !saved().some(o => o.id === st.mine.id)) {
@@ -125,7 +128,7 @@ const when = s => {
   const d = new Date(s);
   return s && !isNaN(d)
     ? d.toLocaleDateString(LOCALE, { dateStyle: 'medium' }) +
-        ', ' +
+        (LANG === 'en' ? ', ' : ' ') +
         d.toLocaleTimeString('en-GB', { timeStyle: 'short' })
     : tr('by an earlier version');
 };

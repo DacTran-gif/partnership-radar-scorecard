@@ -3,7 +3,7 @@
 // The recommendation as shown. The CMC Global example keeps the author's own explanation.
 const verdict = () => {
   const d = decide(cur());
-  return v === 'cmc' ? { ...d, why: CMC.why } : d;
+  return v === 'cmc' ? { ...d, why: tr(CMC.why) } : d;
 };
 const about = z =>
   [
@@ -12,12 +12,12 @@ const about = z =>
     z.rev && tr('Reviewed: {x}', { x: longDate(z.rev) }),
   ]
     .filter(Boolean)
-    .join('. ');
+    .join(tr('. '));
 const coverage = c => [
   weighed(c)
-    ? 'Evidence coverage by applicable weight, not vendor performance:'
-    : 'Evidence coverage is unavailable. ' + weightLine(c),
-  tally(c).map(x => x.n + ': ' + amount(x.c) + (weighed(c) && x.n !== NA ? ` – ${x.w}%` : '')),
+    ? tr('Evidence coverage by applicable weight, not vendor performance:')
+    : tr('Evidence coverage is unavailable.') + tr(' ') + weightLine(c),
+  tally(c).map(x => pair(x.n, amount(x.c)) + (weighed(c) && x.n !== NA ? ` – ${x.w}%` : '')),
 ];
 const FOLLOW = c => [
   ['Next action', c.todo.trim()],
@@ -25,71 +25,81 @@ const FOLLOW = c => [
   ['Follow-up date', c.follow && longDate(c.follow)],
 ];
 
+// Practice answers are always copied in English, so that answers from both languages can be compared.
+let shownIn = 'en'; // the language of the page while the answers are written in English
 function text() {
+  shownIn = LANG;
+  return v === 'practice' ? inEnglish(plain) : plain();
+}
+function plain() {
   const c = cur(),
     o = [v === 'practice' ? TOOL + ': Practice, CMC Global' : title()];
-  if (stateOf(c) !== FULL) o.push('Status: ' + stateOf(c));
+  if (stateOf(c) !== tr(FULL)) o.push(pair('Status', stateOf(c)));
   if (v === 'mine') {
     o.push(
-      'Candidate: ' + (c.name.trim() || 'not entered'),
-      'Business objective: ' + (c.goal.trim().replace(/\s+/g, ' ') || 'not entered'),
-      'Evaluation date: ' + (c.date ? longDate(c.date) : 'not entered'),
+      pair('Candidate', c.name.trim() || tr('not entered')),
+      pair('Business objective', c.goal.trim().replace(/\s+/g, ' ') || tr('not entered')),
+      pair('Evaluation date', c.date ? longDate(c.date) : tr('not entered')),
     );
-    for (const m of general(c)) o.push('To fix: ' + m);
+    for (const m of general(c)) o.push(pair('To fix', m));
   }
   const d = verdict();
   o.push(
     '',
-    'Screening recommendation (system): ' + d.name,
-    'Why: ' + d.why,
-    'Recommended next action: ' + d.next,
+    pair('Screening recommendation (system)', tr(d.name)),
+    pair('Why', d.why),
+    pair('Recommended next action', tr(d.next)),
     '',
     coverage(c)[0],
     ...coverage(c)[1].map(x => '  ' + x),
     '',
   );
   if (v !== 'practice')
-    o.push((v === 'cmc' ? 'Final decision by the author: ' : 'My final decision: ') + (c.act || 'not chosen'));
-  o.push('Reason: ' + (c.next.trim() || 'none written'));
-  if (v === 'mine') for (const [k, x] of FOLLOW(c)) if (x) o.push(k + ': ' + x);
-  if (c.opp.trim()) o.push('Partnership opportunity: ' + c.opp.trim());
-  if (c.offer.trim()) o.push('What we can offer: ' + c.offer.trim());
-  if (c.want.trim()) o.push('What this partner may want (to confirm): ' + c.want.trim());
-  if (c.outcome.trim()) o.push('Expected meeting outcome: ' + c.outcome.trim());
+    o.push(pair(v === 'cmc' ? 'Final decision by the author' : 'My final decision', tr(c.act || 'not chosen')));
+  o.push(pair('Reason', say(c.next.trim()) || tr('none written')));
+  if (v === 'mine') for (const [k, x] of FOLLOW(c)) if (x) o.push(pair(k, x));
+  if (c.opp.trim()) o.push(pair('Partnership opportunity', c.opp.trim()));
+  if (c.offer.trim()) o.push(pair('What we can offer', c.offer.trim()));
+  if (c.want.trim()) o.push(pair('What this partner may want (to confirm)', c.want.trim()));
+  if (c.outcome.trim()) o.push(pair('Expected meeting outcome', c.outcome.trim()));
   o.push('');
   c.rows.forEach((x, i) => {
     o.push(
-      `${crit(c, i).name} (${x.w}%${x.must ? ', must-have' : ''}): ${x.s || 'Not scored'}`,
-      '  Evidence: ' + (x.e.trim() || 'none written'),
+      `${tr(crit(c, i).name)} (${x.w}%${x.must ? tr(', must-have') : ''})${tr(': ')}${tr(x.s || 'Not scored')}`,
+      '  ' + pair('Evidence', say(x.e.trim()) || tr('none written')),
     );
     if (used(c, x).length || (x.s && x.s !== 'Unknown' && x.s !== NA))
       o.push(
-        '  Sources: ' +
-          (used(c, x)
-            .map(z => tagOf(c, z) + ' ' + (z.name.trim() || 'unnamed'))
-            .join('; ') || 'none linked'),
+        '  ' +
+          pair(
+            'Sources',
+            used(c, x)
+              .map(z => tagOf(c, z) + ' ' + (z.name.trim() || tr('unnamed')))
+              .join(tr('; ')) || tr('none linked'),
+          ),
       );
-    o.push('  Question: ' + (x.q.trim() || 'none written'));
-    for (const m of Object.values(check(c, x))) o.push('  To fix: ' + m);
+    o.push('  ' + pair('Question', both(x.q.trim()) || tr('none written')));
+    for (const m of Object.values(check(c, x))) o.push('  ' + pair('To fix', m));
   });
   const g = gaps(c).map(
-    x => `${x.n} ${x.name} (${x.s}${x.must ? ', must-have' : ''}): ${x.q || 'no question written yet'}`,
+    x =>
+      `${x.n} ${x.name} (${x.s}${x.must ? tr(', must-have') : ''})${tr(': ')}${both(x.q) || tr('no question written yet')}`,
   );
-  if (g.length) o.push('', 'Priority questions:', ...g.slice(0, 3));
-  if (g.length > 3) o.push('Other open questions:', ...g.slice(3));
+  if (g.length) o.push('', tr('Priority questions:'), ...g.slice(0, 3));
+  if (g.length > 3) o.push(tr('Other open questions:'), ...g.slice(3));
   const z = c.sources.filter(z => z.name.trim());
   if (z.length)
     o.push(
       '',
-      'Sources:',
-      ...z.map(z => [tagOf(c, z) + ' ' + z.name.trim(), about(z), webUrl(z.url)].filter(Boolean).join('. ')),
+      tr('Sources:'),
+      ...z.map(z => [tagOf(c, z) + ' ' + z.name.trim(), about(z), webUrl(z.url)].filter(Boolean).join(tr('. '))),
     );
   o.push(
     '',
-    'Weights prioritize verification questions. They do not represent an overall vendor quality score.',
-    'Evidence and sources are as entered by the user. The page has not verified them.',
+    tr('Weights prioritize verification questions. They do not represent an overall vendor quality score.'),
+    tr('Evidence and sources are as entered by the user. The page has not verified them.'),
   );
-  if (v !== 'practice') o.push('Exported from ' + TOOL + '.');
+  if (v !== 'practice') o.push(tr('Exported from {tool}.', { tool: TOOL }));
   if (v === 'practice')
     o.push(
       '',
@@ -100,6 +110,7 @@ function text() {
       '',
       'Pilot link used: ' + (viaPilot ? 'Yes' : 'No'),
       'Example opened during this visit: ' + (seen ? 'Yes' : 'No'),
+      ...(shownIn === 'en' ? [] : ['Page language: ' + shownIn]),
     );
   return o.join('\n');
 }
@@ -151,33 +162,35 @@ function csv() {
     'Responsible person or role',
     'Follow-up date',
     'Tool version',
-  ];
+  ].map(k => tr(k));
   const rows = c.rows.map((x, i) => {
     const L = used(c, x),
-      all = f => (L.some(z => f(z)) ? L.map(z => f(z) || 'none').join(' | ') : '');
+      all = f => (L.some(z => f(z)) ? L.map(z => f(z) || tr('none')).join(' | ') : '');
     return [
       c.name,
       c.date,
-      c.goal,
-      crit(c, i).name,
+      say(c.goal),
+      tr(crit(c, i).name),
       x.w,
-      x.must ? 'Yes' : 'No',
-      x.e,
-      x.s || 'Unassessed',
+      tr(x.must ? 'Yes' : 'No'),
+      say(x.e),
+      tr(x.s || 'Unassessed'),
       all(z => z.name.trim()),
       all(z => webUrl(z.url)),
       all(z => z.pub.trim()),
-      x.q,
-      d.name,
-      c.act,
-      c.next,
-      all(z => z.type),
+      both(x.q),
+      tr(d.name),
+      tr(c.act),
+      say(c.next),
+      all(z => tr(z.type)),
       all(z => z.rev),
-      [...general(c), ...(x.s || !required(x) ? [] : ['Choose a status.']), ...Object.values(check(c, x))].join(' '),
+      [...general(c), ...(x.s || !required(x) ? [] : [tr('Choose a status.')]), ...Object.values(check(c, x))].join(
+        tr(' '),
+      ),
       stateOf(c),
       c.offer,
       c.want,
-      c.mode === 'quick' ? 'Quick Screening' : 'Detailed Assessment',
+      tr(c.mode === 'quick' ? 'Quick Screening' : 'Detailed Assessment'),
       c.opp,
       c.outcome,
       c.todo,
@@ -196,7 +209,8 @@ function markdown() {
         .trim()
         .replace(/\s*\n\s*/g, ' ')
         .replace(/[\\`*_~[\]|<]/g, '\\$&'),
-    or = (s, z) => m(s) || z;
+    or = (s, z) => m(s) || z,
+    bold = k => `**${tr(k)}${tr(': ').trim()}** `;
   const link = z => {
     const u = webUrl(z.url).replace(/\(/g, '%28').replace(/\)/g, '%29');
     return u ? `[${m(z.name)}](${u})` : m(z.name);
@@ -204,22 +218,22 @@ function markdown() {
   const z = c.sources.filter(z => z.name.trim()),
     g = gaps(c);
   return [
-    `# ${or(c.name, 'Unnamed candidate')}: partner scorecard`,
-    ...(stateOf(c) !== FULL ? ['', `> **${stateOf(c)}**`] : []),
+    `# ${or(c.name, tr('Unnamed candidate'))}${tr(': partner scorecard')}`,
+    ...(stateOf(c) !== tr(FULL) ? ['', `> **${stateOf(c)}**`] : []),
     '',
-    '## Candidate overview',
+    '## ' + tr('Candidate overview'),
     '',
-    `- **Candidate:** ${or(c.name, 'not entered')}`,
-    `- **Evaluation date:** ${c.date || 'not entered'}`,
-    `- **Business objective:** ${or(c.goal, 'not entered')}`,
+    '- ' + bold('Candidate') + or(c.name, tr('not entered')),
+    '- ' + bold('Evaluation date') + (c.date || tr('not entered')),
+    '- ' + bold('Business objective') + or(say(c.goal), tr('not entered')),
     '',
-    '## Evidence assessment',
+    '## ' + tr('Evidence assessment'),
     '',
-    '| Criterion | Weight | Must-have | Status | Evidence | Sources |',
+    `| ${['Criterion', 'Weight', 'Must-have', 'Status', 'Evidence', 'Sources'].map(k => tr(k)).join(' | ')} |`,
     '| --- | --- | --- | --- | --- | --- |',
     ...c.rows.map(
       (x, i) =>
-        `| ${crit(c, i).name} | ${x.w}% | ${x.must ? 'Yes' : 'No'} | ${x.s || 'Unassessed'} | ${m(x.e) || '-'} | ${
+        `| ${tr(crit(c, i).name)} | ${x.w}% | ${tr(x.must ? 'Yes' : 'No')} | ${tr(x.s || 'Unassessed')} | ${m(say(x.e)) || '-'} | ${
           used(c, x)
             .map(z => tagOf(c, z))
             .join(', ') || '-'
@@ -228,62 +242,62 @@ function markdown() {
     ...(c.rows.some(x => bad(c, x)) || general(c).length
       ? [
           '',
-          'Inputs to fix:',
+          tr('Inputs to fix:'),
           '',
           ...general(c).map(x => '- ' + x),
-          ...c.rows.flatMap((x, i) => Object.values(check(c, x)).map(e => `- **${crit(c, i).name}:** ${m(e)}`)),
+          ...c.rows.flatMap((x, i) => Object.values(check(c, x)).map(e => `- ${bold(crit(c, i).name)}${m(e)}`)),
         ]
       : []),
     '',
-    '## Priority questions',
+    '## ' + tr('Priority questions'),
     '',
     ...(g.length
       ? g.map(
           (x, i) =>
-            `${i + 1}. **${x.name}** (${x.s}${x.must ? ', must-have' : ''}): ${m(x.q) || 'no question written yet'}`,
+            `${i + 1}. **${x.name}** (${x.s}${x.must ? tr(', must-have') : ''})${tr(': ')}${m(both(x.q)) || tr('no question written yet')}`,
         )
-      : [partial(c) ? 'No questions yet. Some criteria are not complete.' : 'No open questions.']),
+      : [tr(partial(c) ? 'No questions yet. Some criteria are not complete.' : 'No open questions.')]),
     '',
-    '## Screening recommendation',
+    '## ' + tr('Screening recommendation'),
     '',
-    `**${d.name}**`,
+    `**${tr(d.name)}**`,
     '',
     m(d.why),
     '',
-    `**Recommended next action:** ${d.next}`,
+    bold('Recommended next action') + tr(d.next),
     '',
     coverage(c)[0],
     '',
     ...coverage(c)[1].map(x => '- ' + x),
     '',
-    '## Final decision',
+    '## ' + tr('Final decision'),
     '',
-    `- **Decision:** ${c.act || 'not chosen'}`,
-    `- **Reason:** ${or(c.next, 'not entered')}`,
-    ...FOLLOW(c).flatMap(([k, x]) => (x ? [`- **${k}:** ${m(x)}`] : [])),
+    '- ' + bold('Decision') + tr(c.act || 'not chosen'),
+    '- ' + bold('Reason') + or(say(c.next), tr('not entered')),
+    ...FOLLOW(c).flatMap(([k, x]) => (x ? ['- ' + bold(k) + m(x)] : [])),
     ...([c.offer, c.want, c.opp, c.outcome].some(x => x.trim())
       ? [
           '',
-          '## First call',
+          '## ' + tr('First call'),
           '',
-          `- **Partnership opportunity:** ${or(c.opp, 'not entered')}`,
-          `- **What we can offer:** ${or(c.offer, 'not entered')}`,
-          `- **What this partner may want (to confirm):** ${or(c.want, 'not entered')}`,
-          `- **Expected meeting outcome:** ${or(c.outcome, 'not entered')}`,
+          '- ' + bold('Partnership opportunity') + or(c.opp, tr('not entered')),
+          '- ' + bold('What we can offer') + or(c.offer, tr('not entered')),
+          '- ' + bold('What this partner may want (to confirm)') + or(c.want, tr('not entered')),
+          '- ' + bold('Expected meeting outcome') + or(c.outcome, tr('not entered')),
         ]
       : []),
     '',
-    '## Sources',
+    '## ' + tr('Sources'),
     '',
     ...(z.length
-      ? z.map(z => `- **${tagOf(c, z)}** ${link(z)}${about(z) ? '. ' + m(about(z)) : ''}`)
-      : ['No sources entered.']),
+      ? z.map(z => `- **${tagOf(c, z)}** ${link(z)}${about(z) ? tr('. ') + m(about(z)) : ''}`)
+      : [tr('No sources entered.')]),
     '',
-    'Weights prioritize verification questions. They do not represent an overall vendor quality score.',
+    tr('Weights prioritize verification questions. They do not represent an overall vendor quality score.'),
     '',
-    'Evidence and sources are as entered by the user. The page has not verified them.',
+    tr('Evidence and sources are as entered by the user. The page has not verified them.'),
     '',
-    'Exported from ' + TOOL + '.',
+    tr('Exported from {tool}.', { tool: TOOL }),
     '',
   ].join('\n');
 }

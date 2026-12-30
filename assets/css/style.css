@@ -12,6 +12,7 @@
   --main: light-dark(#1a51ba, #2f66cf);
   --tint: light-dark(#eaf0fb, #1a2b4f);
   --amber: #febd54;
+  --sky: linear-gradient(light-dark(#e6eefa, #0e1a33), light-dark(#f7f9fd, #13213f));
   /* Evidence statuses */
   --sup: light-dark(#15803d, #4ade80);
   --par: light-dark(#2563eb, #7ba7ff);
@@ -336,6 +337,27 @@ select[data-s='Not applicable'] {
 .tw[data-t='off'] {
   color: light-dark(#b91c1c, #ff9d95);
 }
+/* A translated page: Chinese uses the fonts of the device. */
+:lang(zh-Hant) body,
+#lang:lang(zh-Hant) {
+  font-family: Inter, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+}
+small[lang] {
+  display: block;
+  margin-top: 2px;
+}
+#mail-n {
+  margin-top: 8px;
+}
+:lang(zh-Hant) .home h1 {
+  word-break: keep-all; /* the translation marks where the title may break */
+}
+:lang(zh-Hant) .tabs a {
+  gap: 0;
+}
+.own:empty {
+  display: none;
+}
 /* ---- Header ---- */
 header {
   background: var(--navy);
@@ -351,6 +373,8 @@ header {
 .brand {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+  margin-right: auto;
   gap: 10px;
   font-weight: 600;
   white-space: nowrap;
@@ -366,6 +390,21 @@ header {
 }
 .brand b {
   color: var(--amber);
+}
+#lang {
+  padding: 2px 12px;
+  border: 1px solid #ffffff80;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#lang .short {
+  display: none;
+}
+#lang:hover {
+  background: #ffffff1f;
 }
 .tabs {
   display: flex;
@@ -410,41 +449,86 @@ header {
     0 0 0 2px var(--navy),
     0 0 0 4px var(--amber);
 }
-header :focus-visible {
+header :focus-visible,
+footer :focus-visible {
   outline-color: var(--amber);
-}
-.hero {
-  border-top: 1px solid #ffffff24;
-}
-.hero .w {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 20px;
-  padding-block: 6px 7px;
-}
-.hero p {
-  color: #dbe4f5;
-  font-size: 15px;
-}
-.hero .lead {
-  color: #fff;
-  font-size: 18px;
-  font-weight: 600;
 }
 /* ---- Top of a view ---- */
 .head {
+  --sky-w: min(480px, 40vw); /* the drawing */
+  position: relative;
+  isolation: isolate; /* keeps the two layers below behind the text, not behind the page */
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
   align-items: center;
   justify-content: space-between;
-  padding-block: 24px 18px;
+  min-height: 124px;
+  margin-bottom: 16px;
+  padding-block: 16px;
 }
+/* The pale band, as wide as the window */
+.head::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  border-bottom: 1px solid var(--line);
+  background: var(--sky);
+}
+/* Ho Chi Minh City and Taipei, mirrored. Decoration only, so it is not in the HTML. */
+.head::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 1px;
+  width: var(--sky-w);
+  aspect-ratio: 1280 / 280;
+  background: url('../img/skyline-top.svg') center bottom / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000);
+  mask-image: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000);
+}
+/* The first screen of the site */
+.home {
+  --sky-w: min(620px, 46vw);
+  min-height: 230px;
+  margin-bottom: 26px;
+  padding-block: 28px 30px;
+}
+.home h1 {
+  max-width: 16em;
+  font-size: 36px;
+  line-height: 1.15;
+}
+.home #lead-cmc {
+  max-width: 46ch;
+  margin-top: 10px;
+  font-size: 17px;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: center;
+  margin-top: 18px;
+}
+.head .go p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+}
+/* The text keeps its own column, so a long company name wraps and never runs over the drawing. */
 .head > div {
   flex: 1 1 420px;
+  max-width: calc(100% - var(--sky-w) - 24px);
+  overflow-wrap: anywhere;
 }
 .head p {
+  max-width: 52ch;
   margin-top: 6px;
   color: var(--soft);
   font-size: 15px;
@@ -857,6 +941,23 @@ dl.ro {
   white-space: pre-line;
 }
 /* ---- Results ---- */
+#ex-n {
+  flex-basis: 100%;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.soon {
+  margin-block: var(--gap);
+  border: 1px dashed var(--soft);
+  border-radius: 12px;
+  padding: 20px 22px;
+  color: var(--soft);
+  text-align: center;
+}
+#evid {
+  margin-block: var(--gap);
+}
 .res > .ph {
   margin-bottom: 12px;
 }
@@ -1004,6 +1105,14 @@ dl.ro {
   order: -1;
   font-size: 15px;
   font-weight: 500;
+}
+#must details:first-child {
+  margin-top: 12px;
+}
+#must .why {
+  margin: -6px 0 12px;
+  color: var(--soft);
+  font-size: 14px;
 }
 #must dl {
   padding-bottom: 14px;
@@ -1264,8 +1373,8 @@ dialog::backdrop {
 .about {
   max-width: 1000px;
 }
-.about h1 {
-  padding-top: 24px;
+.about .toc {
+  margin-block: 6px 0;
 }
 .about h3 {
   font-size: 16px;
@@ -1319,9 +1428,27 @@ dialog::backdrop {
   font-size: 15px;
 }
 footer {
-  border-top: 1px solid var(--line);
-  color: var(--soft);
+  background: var(--navy);
+  color: #dbe4f5;
   font-size: 14px;
+}
+footer a {
+  color: #fff;
+}
+/* The same skyline, standing on the footer */
+footer::before {
+  content: '';
+  display: block;
+  height: max(8.75vw, 161px); /* a very wide window repeats the low blocks at both ends */
+  background: var(--bg) url('../img/skyline-footer.svg') center bottom / auto 100% repeat-x;
+}
+@media (prefers-color-scheme: dark) {
+  .head::after {
+    background-image: url('../img/skyline-top-dark.svg');
+  }
+  footer::before {
+    background-image: url('../img/skyline-footer-dark.svg');
+  }
 }
 footer .w {
   display: flex;
@@ -1346,6 +1473,19 @@ footer .w {
   }
 }
 @media (max-width: 900px) {
+  .head {
+    min-height: 0;
+  }
+  .head > div,
+  .head p {
+    max-width: none;
+  }
+  .head::after {
+    display: none;
+  }
+  footer::before {
+    height: 117px;
+  }
   .tabs {
     gap: 18px;
   }
@@ -1378,12 +1518,16 @@ footer .w {
   }
   .bar-top {
     flex-wrap: wrap;
+    column-gap: 8px;
     padding-block: 10px 6px;
   }
   .tabs {
     width: 100%;
     flex-wrap: wrap;
     gap: 0 14px;
+  }
+  #lang {
+    margin-block: -4px;
   }
   .tabs a {
     font-size: 14px;
@@ -1396,15 +1540,9 @@ footer .w {
     gap: 8px;
     font-size: 15px;
   }
-  .hero .lead {
-    font-size: 17px;
-  }
-  .hero p {
-    font-size: 14px;
-    line-height: 1.4;
-  }
   .head {
-    padding-block: 18px 14px;
+    margin-bottom: 12px;
+    padding-block: 14px 12px;
   }
   .mode,
   .grid2,
@@ -1495,7 +1633,8 @@ footer .w {
   .acts div,
   .acts :is(button, .btn),
   .over button,
-  .head button {
+  .go :is(button, .btn),
+  #evid {
     width: 100%;
   }
   .opts label {
@@ -1514,9 +1653,72 @@ footer .w {
   }
 }
 @media (forced-colors: active) {
+  .head::after,
+  footer::before {
+    display: none;
+  }
   .bar i,
   .cov i,
   .seg i {
     forced-color-adjust: none;
+  }
+}
+@media print {
+  .head::before,
+  .head::after,
+  footer::before,
+  .tabs,
+  .toc,
+  .prog,
+  .acts,
+  .go,
+  .over button,
+  #lang,
+  #evid,
+  #mail,
+  #mail-n {
+    display: none;
+  }
+  header,
+  header *,
+  .brand b,
+  footer,
+  footer a {
+    background: none;
+    color: #000;
+  }
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 14px;
+  }
+}
+/* ---- Header where it does not fit on one line at full size ---- */
+@media (max-width: 1000px) {
+  #lang {
+    flex-shrink: 0;
+    padding-inline: 8px;
+  }
+  #lang span {
+    display: none;
+  }
+  #lang .short {
+    display: inline;
+  }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .bar-top {
+    column-gap: 12px;
+  }
+  .tabs {
+    gap: 12px;
+  }
+  .tabs a.cta {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 380px), (min-width: 641px) and (max-width: 800px) {
+  .brand > svg {
+    display: none;
   }
 }

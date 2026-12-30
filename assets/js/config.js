@@ -277,6 +277,7 @@ const fresh = {
   mine: () => {
     const d = blank('custom');
     d.own = true;
+    d.mode = 'quick'; // the shortest way to a first result
     // Suggested questions are filled in, so an open criterion already has something specific to ask.
     Object.keys(FRAMEWORKS.custom.weights).forEach((k, i) => (d.rows[i].q = CRITERIA[k].q));
     return d;
@@ -284,3 +285,14 @@ const fresh = {
 };
 const HASH = { '#cmc-global': 'cmc', '#practice': 'practice', '#my-candidate': 'mine', '#about': 'about' };
 const clampW = x => Math.min(100, Math.max(0, Math.round(+x || 0)));
+// Texts that the page itself fills in. They are stored in English and translated only when they are shown.
+const OWN_TEXT = new Set([
+  CMC.goal,
+  CMC.why,
+  ...Object.values(CMC.evidence).map(x => x[0]),
+  ...Object.values(CRITERIA).map(x => x.q),
+  fresh.cmc().next,
+]);
+const say = s => (OWN_TEXT.has(s.trim()) ? tr(s.trim()) : s);
+// A suggested question is asked in English, so a translated page shows both versions.
+const both = s => (say(s) === s ? s : `${say(s)} (${s})`);

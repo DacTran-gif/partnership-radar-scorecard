@@ -61,6 +61,7 @@ const paint = x => (x.color ? `style="background-color:var(${x.color})` : 'class
 let tried = false, // true after an attempt to finish or export: then empty fields are marked too
   lastW = 0;
 const emptied = new Set(); // candidate fields the user has cleared
+let evidence = false; // Example: the criteria and the source stay folded until the reader asks for them
 const opened = { cmc: new Set(), practice: new Set([0]), mine: new Set([0]) };
 
 const er = id => `<span class="er" id="er-${id}" hidden></span>`;
@@ -79,20 +80,20 @@ function rows() {
         n = tr(k.name),
         on = opened[v].has(i),
         area = (f, label, hint) =>
-          `<label class="f">${tr(label)}<textarea id="${f}${i}" data-k="${f}" data-i="${i}" maxlength="400" aria-describedby="er-${f}${i}" aria-label="${esc(tr(label) + ': ' + n)}" placeholder="${esc(tr(hint))}">${esc(x[f])}</textarea>${er(f + i)}</label>`;
+          `<label class="f">${tr(label)}<textarea id="${f}${i}" data-k="${f}" data-i="${i}" maxlength="400" aria-describedby="er-${f}${i}" aria-label="${esc(tr(label) + tr(': ') + n)}" placeholder="${esc(tr(hint))}">${esc(x[f])}</textarea>${er(f + i)}</label>`;
       if (quick)
         return `<li class="crit"><div class="cq"><div class="cn"><b>${n}</b><span id="hm${i}"></span><small>${tr(k.about)}</small></div><span class="cw">${tr('Weight')} <span id="hw${i}"></span></span><div class="cs">${pick(x, i, n)}</div></div></li>`;
       const body = ro
-        ? `<dl class="ro"><div><dt>${tr('What the evidence says')}</dt><dd>${esc(x.e)}</dd></div><div><dt>${tr('Sources')}</dt><dd>${
+        ? `<dl class="ro"><div><dt>${tr('What the evidence says')}</dt><dd>${esc(say(x.e))}</dd></div><div><dt>${tr('Sources')}</dt><dd>${
             used(c, x)
               .map(z => `${tagOf(c, z)} ${esc(z.name)}`)
-              .join('; ') || tr('None. The case does not cover this.')
-          }</dd></div><div><dt>${tr('Question for the first call')}</dt><dd>${esc(x.q)}</dd></div></dl>`
+              .join(tr('; ')) || tr('None. The case does not cover this.')
+          }</dd></div><div><dt>${tr('Question for the first call')}</dt><dd>${esc(say(x.q))}</dd></div></dl>`
         : `${k.covers ? `<details class="covers"><summary>${tr('What this covers')}</summary><ul>${k.covers.map(s => `<li>${tr(s)}</li>`).join('')}</ul></details>` : ''}
-<div class="cg"><div>${area('e', 'What the evidence says', 'Write what your source says.')}
+<div class="cg"><div>${area('e', 'What the evidence says', 'Write what your source says.')}<p class="soft own" id="se${i}"></p>
 <div id="sb${i}"><p class="f">${tr('Sources for this evidence')}</p><div class="links" id="a${i}" role="group" aria-label="${esc(tr('Sources for {name}', { name: n }))}" aria-describedby="er-a${i}"></div>${er('a' + i)}</div></div>
 <div><label class="f" for="s${i}">${tr('Status')}</label>${pick(x, i, n)}<p class="soft" id="sh${i}"></p>
-${area('q', 'Question for the first call', 'What would settle this?')}</div></div>
+${area('q', 'Question for the first call', 'What would settle this?')}<p class="soft own" id="sq${i}"></p></div></div>
 ${i < c.rows.length - 1 ? `<button type="button" data-next="${i}">${tr('Next criterion')}</button>` : ''}`;
       return `<li class="crit"><h3><button type="button" class="ch" id="h${i}" data-open="${i}" aria-expanded="${on}" aria-controls="p${i}">${svg('chevron')}<span class="cn">${n}<span id="hm${i}"></span></span><span class="cw"><span class="vh">${tr('Weight')}</span> <span id="hw${i}"></span></span><span id="hs${i}"></span><span class="cd" id="hd${i}"></span></button></h3><div class="cp" id="p${i}"${on ? '' : ' hidden'}><p class="soft">${tr(k.about)}</p>${body}</div></li>`;
     })
@@ -131,6 +132,7 @@ function rowState() {
             ? `<span class="ok">${svg('check', 16)}${tr('Complete')}</span>`
             : tr(required(x) ? 'To do' : 'Optional'),
     );
+    for (const k of ['e', 'q']) if ($('s' + k + i)) put('s' + k + i, say(x[k]) === x[k] ? '' : say(x[k]));
     if ($('sh' + i)) put('sh' + i, x.s ? tr(STATUS[x.s].means) : '');
   });
 }
@@ -142,7 +144,7 @@ function weights() {
   $('w-rows').innerHTML = c.rows
     .map((x, i) => {
       const n = esc(tr(crit(c, i).name));
-      return `<tr><th scope="row">${n}</th><td><input type="number" min="0" max="100" id="w${i}" data-k="w" data-i="${i}" value="${x.w}" aria-label="${n}: ${tr('weight in percent')}" aria-describedby="er-w${i}">${er('w' + i)}</td><td><input type="checkbox" id="m${i}" data-k="must" data-i="${i}" aria-label="${n}: ${tr('must-have')}"${x.must ? ' checked' : ''}></td></tr>`;
+      return `<tr><th scope="row">${n}</th><td><input type="number" min="0" max="100" id="w${i}" data-k="w" data-i="${i}" value="${x.w}" aria-label="${n}${tr(': ')}${tr('weight in percent')}" aria-describedby="er-w${i}">${er('w' + i)}</td><td><input type="checkbox" id="m${i}" data-k="must" data-i="${i}" aria-label="${n}${tr(': ')}${tr('must-have')}"${x.must ? ' checked' : ''}></td></tr>`;
     })
     .join('');
 }
@@ -223,7 +225,7 @@ function todo() {
     const k = x.s ? Object.keys(check(c, x))[0] : 's';
     if (!k) return;
     L.push([
-      `${nameOf(c, x)}: ${x.s ? check(c, x)[k] : tr('Choose a status.')}`,
+      `${nameOf(c, x)}${tr(': ')}${x.s ? check(c, x)[k] : tr('Choose a status.')}`,
       () => {
         expand(i, true);
         return k === 'a' ? $('a' + i).querySelector('input,button') : $(k + i);
@@ -287,13 +289,18 @@ function list() {
 }
 
 // ---- Results
+// A question as shown. On a translated page, a suggested question also shows the English version to ask.
+const ask1 = q =>
+  !q
+    ? tr('No question written yet.')
+    : esc(say(q)) + (v !== 'cmc' && say(q) !== q ? `<small lang="en">${esc(q)}</small>` : '');
 // The evidence behind one criterion, opened from the results.
 const detail = (c, x) =>
-  `<details><summary>${chip(c, x)}<span>${nameOf(c, x)}</span></summary><dl class="ro"><div><dt>${tr('What the evidence says')}</dt><dd>${esc(x.e.trim()) || tr('No evidence written.')}</dd></div><div><dt>${tr('Sources')}</dt><dd>${
+  `<details><summary>${chip(c, x)}<span>${nameOf(c, x)}</span></summary><dl class="ro"><div><dt>${tr('What the evidence says')}</dt><dd>${esc(say(x.e.trim())) || tr('No evidence written.')}</dd></div><div><dt>${tr('Sources')}</dt><dd>${
     used(c, x)
       .map(z => `${tagOf(c, z)} ${esc(z.name.trim()) || tr('Unnamed source')}${z.type ? ` (${tr(z.type)})` : ''}`)
-      .join('; ') || tr('None linked.')
-  }</dd></div>${verified(c, x) ? '' : `<div><dt>${tr('Question for the first call')}</dt><dd>${esc(x.q.trim()) || tr('No question written yet.')}</dd></div>`}</dl></details>`;
+      .join(tr('; ')) || tr('None linked.')
+  }</dd></div>${verified(c, x) ? '' : `<div><dt>${tr('Question for the first call')}</dt><dd>${ask1(x.q.trim())}</dd></div>`}</dl></details>`;
 
 function results() {
   const c = cur(),
@@ -303,7 +310,7 @@ function results() {
     on = weighed(c);
   // A. Candidate overview
   put('ov-n', v === 'practice' ? 'CMC Global' : c.name.trim() || tr('Candidate not named yet'));
-  put('ov-g', c.goal.trim() || tr('No business objective yet'));
+  put('ov-g', say(c.goal.trim()) || tr('No business objective yet'));
   put(
     'ov-d',
     `${c.date && c.own ? tr('Evaluated {date}', { date: longDate(c.date) }) + ' · ' : v === 'cmc' ? tr('Evaluated {date}', { date: longDate(c.date) }) + ' · ' : ''}${stateOf(c)}`,
@@ -321,8 +328,8 @@ function results() {
   ].filter(x => x[1].length);
   html(
     'crit-o',
-    crit3.length
-      ? `<b>${tr('Outstanding critical requirements')}</b><ul>${crit3.map(([k, L]) => `<li>${k}: ${esc(names(L))}</li>`).join('')}</ul>`
+    crit3.length && v !== 'cmc'
+      ? `<b>${tr('Outstanding critical requirements')}</b><ul>${crit3.map(([k, L]) => `<li>${k}${tr(': ')}${esc(names(L))}</li>`).join('')}</ul>`
       : '',
   );
   show(d.n > 0, 'how');
@@ -343,23 +350,26 @@ function results() {
       [tr('Not met'), f.mustFailed.length],
       [tr('In conflict'), M.filter(x => effective(c, x) === 'Conflict').length],
     ];
-  show(M.length > 0, 'stats');
+  show(M.length > 0 && v !== 'cmc', 'stats');
   html('stats', count.map(([k, n]) => `<li${n ? '' : ' class="zero"'}><b>${n}</b>${k}</li>`).join(''));
   html(
     'must',
     M.length
-      ? M.map(x => detail(c, x)).join('')
+      ? M.map(
+          x => detail(c, x) + (v === 'cmc' ? `<p class="why">${tr(CMC.must[keysOf(c)[c.rows.indexOf(x)]])}</p>` : ''),
+        ).join('')
       : `<p>${tr('No must-have is marked. Mark one under “Customize weights and must-haves” if the project cannot work without it.')}</p>`,
   );
   // D. Questions
   const a = gaps(c),
     li = x =>
-      `<li><b>${x.n}</b><div><span class="qn">${x.name}${x.must ? mustTag() : ''} ${chip(c, x.x)}</span><p${x.q ? '' : ' class="none"'}>${esc(x.q) || tr('No question written yet.')}</p></div></li>`;
+      `<li><b>${x.n}</b><div><span class="qn">${x.name}${x.must ? mustTag() : ''} ${chip(c, x.x)}</span><p${x.q ? '' : ' class="none"'}>${ask1(x.q)}</p></div></li>`;
   html('ask', a.slice(0, 3).map(li).join(''));
   html('ask2', a.slice(3).map(li).join(''));
   show(a.length > 3, 'more');
   show(a.length > 0, 'ask');
   show(a.some(x => x.q) && v !== 'practice', 'mail');
+  show(LANG !== 'en' && !$('mail').hidden, 'mail-n');
   $('ask-0').hidden = a.length > 0;
   put(
     'ask-0',
@@ -378,7 +388,7 @@ function results() {
     'bar',
     on
       ? T.filter(x => x.w)
-          .map(x => `<i data-n="${x.n}" ${paint(x)};width:${x.w}%" title="${tr(x.n)}: ${amount(x.c)}, ${x.w}%"></i>`)
+          .map(x => `<i data-n="${x.n}" ${paint(x)};width:${x.w}%" title="${pair(x.n, amount(x.c))}, ${x.w}%"></i>`)
           .join('')
       : '',
   );
@@ -387,7 +397,7 @@ function results() {
     tr('Share of the applicable weight: {list}', {
       list: T.filter(x => x.w)
         .map(x => `${tr(x.n)} ${x.w}%`)
-        .join(', '),
+        .join(tr(', ')),
     }),
   );
   html(
@@ -406,11 +416,28 @@ function results() {
         ? tr('You decide. The page recommends “{name}”, and you can disagree.', { name: tr(d.name) })
         : tr('You decide. The page has no recommendation yet.'),
   );
-  put('final-p', c.act || tr('Answer question 1 below.'));
-  put('next-p', c.next);
+  put('final-p', c.act ? tr(c.act) : tr('Answer question 1 below.'));
+  put('next-p', say(c.next));
   const w = v === 'cmc' ? '' : warning(c);
   put('final-w', w);
   show(!!w, 'final-w');
+}
+// A new assessment shows its results after the first status, or when the user has already written notes there.
+function begun() {
+  const c = cur(),
+    on =
+      v !== 'mine' ||
+      c.rows.some(x => x.s) ||
+      ['act', 'next', 'todo', 'owner', 'follow', 'opp', 'offer', 'want', 'outcome'].some(k => c[k].trim());
+  show(on, 'results', 'view');
+  show(!on, 'soon');
+}
+// Example: opens or folds the criteria and the source.
+function showEvidence(on) {
+  evidence = on;
+  show(v !== 'cmc' || on, 'form');
+  $('evid').setAttribute('aria-expanded', on);
+  put('evid', tr(on ? 'Hide the evidence' : 'See the evidence for all six criteria'));
 }
 function summary() {
   const c = cur();
@@ -419,7 +446,8 @@ function summary() {
     put('wsum', weightLine(c));
     $('wsum').dataset.t = total(c) === 100 ? 'ok' : 'off';
   }
-  put('title', title());
+  put('title', v === 'cmc' ? tr('Find the right implementation partner in Vietnam.') : title());
+  begun();
   rowState();
   fields();
   assessed();
@@ -465,9 +493,9 @@ function progress() {
   html(
     'need',
     m.length
-      ? tr('Before you copy: {list}.', { list: m.map(x => x[0]).join('; ') })
+      ? tr('Before you copy: {list}.', { list: m.map(x => x[0]).join(tr('; ')) })
       : cur().done
-        ? 'Now paste your answers into your LinkedIn reply. If you change anything, copy again. You can also <a href="#cmc-global">compare with the example</a>.'
+        ? `${tr('Now paste your answers into your LinkedIn reply. If you change anything, copy again.')} <a href="#cmc-global">${tr('Compare with the example')}</a>`
         : tr('All required parts are done. Press “Copy my answers” below.'),
   );
   tabs();
@@ -507,29 +535,40 @@ const copyLabel = b =>
 const resetLabel = () =>
   put('reset', undo?.v === v ? tr('Undo ' + undo.l) : tr(v === 'mine' ? 'Clear this form' : 'Reset this case'));
 
-// ---- Draws a whole view
-function draw() {
+// ---- Draws a whole view. "same" is true when only the language changed: then the marked fields and open parts stay.
+function draw(same = false) {
   tabs();
+  const other = LANG === 'en' ? 'zh-Hant' : 'en';
+  html('lang', `<span>${LANGS[other].label}</span><span class="short">${LANGS[other].short}</span>`);
+  $('lang').lang = other;
   show(v === 'about', 'about-v');
   show(v !== 'about', 'work');
-  show(v === 'cmc', 'hero');
   if (v === 'about') return;
   const c = cur(),
     ro = v === 'cmc',
     mine = v === 'mine',
     quick = c.mode === 'quick';
-  tried = false;
-  lastW = 0;
-  emptied.clear();
+  if (!same) {
+    tried = false;
+    lastW = 0;
+    emptied.clear();
+    $('more').open = $('how').open = false;
+  }
   if (ro) seen = true;
   // The example shows its results first and the evidence below. The other views end with the results.
-  if (ro) $('form').before($('results'));
+  if (ro) $('form').before($('results'), $('evid'));
   else $('form').after($('results'));
+  showEvidence(evidence);
   for (const k of ['cmc', 'practice', 'mine']) show(k === v, 'lead-' + k);
-  show(ro, 'start', 'cta');
+  $('top').classList.toggle('home', ro);
+  show(ro, 'go', 'cta', 'ex-n', 'evid');
+  put('res-h', tr(ro ? 'Example: should we contact CMC Global?' : 'Results'));
+  put('brief-b', tr(ro ? 'See the call brief' : 'Prepare Call Brief'));
+  $('brief-b').className = ro ? '' : 'main';
   show(!ro, 'back', 'prog-bar', 'reset', 'next-l');
   show(mine, 'mode', 'meta', 'custom', 'save', 'save2', 'call', 'final-l', 'follow-g');
-  show(!mine, 'req', 'final-p');
+  show(!mine, 'final-p');
+  show(v === 'practice', 'req');
   show(v === 'practice', 'facts', 'pilot');
   show(v !== 'practice', 'csv', 'notion', 'brief-b');
   show(!quick, 'lib', 'how-q');
@@ -548,10 +587,9 @@ function draw() {
     `<option value="">${tr('Choose')}</option>` + DECISIONS.map(k => `<option value="${k}">${tr(k)}</option>`).join('');
   for (const e of document.querySelectorAll('[data-t]')) e.value = c[e.dataset.t];
   put('fh', tr(ro ? 'The author’s decision' : 'Managerial decision'));
-  $('more').open = $('how').open = false;
   $('improve').value = c.improve;
   for (const k in ASK) for (const x of document.getElementsByName(k)) x.checked = x.value === c[k];
-  $('copy').textContent = copyLabel($('copy'));
+  $('copy').firstChild.data = copyLabel($('copy'));
   $('copy').className = v === 'practice' ? 'main' : '';
   $('mwrap').hidden = true;
   $('w-msg').textContent = '';
@@ -567,43 +605,48 @@ function draw() {
   progress();
 }
 
-// ---- Parts that never change
-for (const k in ASK)
-  $('o-' + k).innerHTML = ASK[k]
+// ---- Parts that change only with the language
+function constant() {
+  for (const k in ASK)
+    $('o-' + k).innerHTML = ASK[k]
+      .map(
+        (x, i) =>
+          `<label><input type="radio" name="${k}" value="${x}">${k === 'rate' ? `<b>${x}</b><span>${tr(RATE[i])}</span>` : tr(x)}</label>`,
+      )
+      .join('');
+  $('req-g').textContent = tr(CMC.goal);
+  $('req-m').innerHTML = Object.entries(CMC.must)
+    .map(([k, why]) => `<div><dt>${tr(CRITERIA[k].name)}${mustTag()}</dt><dd>${tr(why)}</dd></div>`)
+    .join('');
+  // About & Methodology reads the rules and weights from config.js, so the text cannot drift away from them.
+  $('ab-levels').innerHTML = Object.values(LEVELS)
+    .filter(x => x.n)
+    .map(x => `<tr><th scope="row">${x.n}. ${tr(x.name)}</th><td>${tr(x.means)}</td></tr>`)
+    .join('');
+  $('ab-limits').innerHTML = [
+    tr('Contact needs some evidence on at least {n} of the applicable weight, including {list}.', {
+      n: pct(RULES.contactShare),
+      list: RULES.relevance.map(k => tr(CRITERIA[k].name)).join(tr(' or ')),
+    }),
+    tr('The shortlist needs Supported evidence on at least {n} of the applicable weight.', {
+      n: pct(RULES.shortlistShare),
+    }),
+    tr('If no must-have is marked, engagement needs Supported evidence on at least {n}.', {
+      n: pct(RULES.noMustShare),
+    }),
+    tr('A confirmed failure of {list} counts as an incompatibility even without a must-have mark.', {
+      list: RULES.essential.map(k => tr(CRITERIA[k].name)).join(tr(', ')),
+    }),
+    tr('Criteria marked Not applicable, and ordinary criteria with 0% weight, do not count.'),
+  ]
+    .map(s => `<li>${s}</li>`)
+    .join('');
+  $('ab-fw').innerHTML = Object.entries(CRITERIA)
     .map(
-      (x, i) =>
-        `<label><input type="radio" name="${k}" value="${x}">${k === 'rate' ? `<b>${x}</b><span>${tr(RATE[i])}</span>` : tr(x)}</label>`,
+      ([k, x]) =>
+        `<tr><th scope="row">${tr(x.name)}</th><td>${k in FRAMEWORKS.original.weights ? FRAMEWORKS.original.weights[k] + '%' : '—'}</td><td>${FRAMEWORKS.custom.weights[k]}%</td><td>${tr(x.why)}</td></tr>`,
     )
     .join('');
-$('req-g').textContent = tr(CMC.goal);
-$('req-m').innerHTML = Object.entries(CMC.must)
-  .map(([k, why]) => `<div><dt>${tr(CRITERIA[k].name)}${mustTag()}</dt><dd>${tr(why)}</dd></div>`)
-  .join('');
-// About & Methodology reads the rules and weights from config.js, so the text cannot drift away from them.
-$('ab-levels').innerHTML = Object.values(LEVELS)
-  .filter(x => x.n)
-  .map(x => `<tr><th scope="row">${x.n}. ${tr(x.name)}</th><td>${tr(x.means)}</td></tr>`)
-  .join('');
-$('ab-limits').innerHTML = [
-  tr('Contact needs some evidence on at least {n} of the applicable weight, including {list}.', {
-    n: pct(RULES.contactShare),
-    list: RULES.relevance.map(k => tr(CRITERIA[k].name)).join(tr(' or ')),
-  }),
-  tr('The shortlist needs Supported evidence on at least {n} of the applicable weight.', {
-    n: pct(RULES.shortlistShare),
-  }),
-  tr('If no must-have is marked, engagement needs Supported evidence on at least {n}.', { n: pct(RULES.noMustShare) }),
-  tr('A confirmed failure of {list} counts as an incompatibility even without a must-have mark.', {
-    list: RULES.essential.map(k => tr(CRITERIA[k].name)).join(', '),
-  }),
-  tr('Criteria marked Not applicable, and ordinary criteria with 0% weight, do not count.'),
-]
-  .map(s => `<li>${s}</li>`)
-  .join('');
-$('ab-fw').innerHTML = Object.entries(CRITERIA)
-  .map(
-    ([k, x]) =>
-      `<tr><th scope="row">${tr(x.name)}</th><td>${k in FRAMEWORKS.original.weights ? FRAMEWORKS.original.weights[k] + '%' : '—'}</td><td>${FRAMEWORKS.custom.weights[k]}%</td><td>${tr(x.why)}</td></tr>`,
-  )
-  .join('');
+}
 localize(document.body);
+constant();
