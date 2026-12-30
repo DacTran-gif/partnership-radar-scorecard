@@ -105,7 +105,7 @@ document.addEventListener('click', e => {
     c.rows.forEach(x => (x.src = x.src.filter(id => id !== z.id)));
     cards();
     changed();
-    undo = { v, d, l: 'remove' };
+    undo = { v, d, l: 'remove', dirty: true, behind: true };
     resetLabel();
     $('add').focus();
   }
@@ -167,6 +167,7 @@ function save() {
   if (!store([...L.filter(o => o.id !== id), { id, saved: at, d: c }])) return saveState(tr(BLOCKED));
   c.id = id;
   c.stamp = at;
+  if (undo?.v === 'mine') Object.assign(undo.d, { id, stamp: at }); // undoing a removed source stays in this saved copy
   behind = false;
   dirty.delete('mine');
   list();
@@ -204,7 +205,7 @@ $('list').addEventListener('click', e => {
     openForm({ ...x.d, id, stamp: x.saved });
     goTo($('meta'));
   } else if (o.dup) {
-    const d = { ...x.d, name: tr('{name} (copy)', { name: n }).slice(0, 80) };
+    const d = { ...x.d, name: tr('{name} (copy)', { name: n.slice(0, 70) }) };
     if (!store([...L, { id: newId(), saved: new Date().toISOString(), d }])) return saveState(tr(BLOCKED));
     list();
     $('list').querySelector('button')?.focus();
@@ -220,10 +221,12 @@ $('list').addEventListener('click', e => {
 $('reset').addEventListener('click', () => {
   if (undo?.v === v) {
     st[v] = undo.d;
+    if (undo.dirty) dirty.add(v);
+    if (v === 'mine') behind = undo.behind;
     undo = null;
-    touch();
+    lost();
   } else {
-    undo = { v, d: st[v], l: v === 'mine' ? 'clear' : 'reset' };
+    undo = { v, d: st[v], l: v === 'mine' ? 'clear' : 'reset', dirty: dirty.has(v), behind };
     st[v] = fresh[v]();
     dirty.delete(v);
   }
@@ -269,6 +272,7 @@ const showMissing = () => {
   }
 };
 $('copy').addEventListener('click', async () => {
+  const from = v; // the user can open another view while the browser is still copying
   if (v === 'practice') {
     const m = missing();
     if (m.length) {
@@ -279,10 +283,11 @@ $('copy').addEventListener('click', async () => {
     }
   }
   await copyOut($('copy'), text(), () => copyLabel($('copy')));
-  showMissing();
-  if (v === 'practice' && !cur().done) {
-    cur().done = '1';
+  if (v === from) showMissing();
+  if (from === 'practice' && !st.practice.done) {
+    st.practice.done = '1';
     progress();
+    tabs();
   }
 });
 $('notion').addEventListener('click', () => {
@@ -356,4 +361,6 @@ addEventListener('hashchange', () => {
   route();
   scrollTo(0, 0);
 });
+// After the Back button, a browser can put old text into the fields. This shows what the page really holds.
+addEventListener('pageshow', e => e.persisted || draw(true));
 route();
