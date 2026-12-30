@@ -1604,6 +1604,10 @@ small[lang] {
   #d-msg:not(:empty) {
     width: 100%;
   }
+  /* The empty message must not push the button to the right. */
+  #d-msg:empty {
+    margin-right: -10px;
+  }
   .card {
     grid-template-columns: 1fr;
   }

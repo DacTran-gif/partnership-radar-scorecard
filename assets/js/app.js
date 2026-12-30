@@ -361,6 +361,6 @@ addEventListener('hashchange', () => {
   route();
   scrollTo(0, 0);
 });
-// After the Back button, a browser can put old text into the fields. This shows what the page really holds.
-addEventListener('pageshow', e => e.persisted || draw(true));
 route();
+// After the Back button, a browser would put old text into the fields that the page itself no longer holds.
+for (const e of document.querySelectorAll('input, select, textarea')) e.autocomplete = 'off';
