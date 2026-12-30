@@ -446,7 +446,7 @@ function summary() {
     put('wsum', weightLine(c));
     $('wsum').dataset.t = total(c) === 100 ? 'ok' : 'off';
   }
-  put('title', v === 'cmc' ? tr('Check a partner in Vietnam before the first call.') : title());
+  put('title', v === 'cmc' ? tr('Assess a Vietnamese partner before the first call.') : title());
   begun();
   rowState();
   fields();

@@ -34,7 +34,7 @@ const ZH_HANT = {
   '.': '。',
 
   // Views
-  'Check a partner in Vietnam before the first call.': '首次通話前，\u200b先評估\u200b越南的潛在夥伴',
+  'Assess a Vietnamese partner before the first call.': '首次通話前，\u200b先評估\u200b越南的潛在夥伴',
   'Answer a few questions about a company. You get a clear next step, the questions to ask and a brief for your first call.':
     '回答幾個關於這家公司的問題，即可得到明確的下一步、該問的問題，以及首次通話前的摘要。',
   'Read six facts, score six criteria and answer four short questions. Only question 3 is optional.':
