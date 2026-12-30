@@ -3,146 +3,155 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Partnership Radar scorecard</title>
+    <title>VN–TW Partnership Radar</title>
     <meta
       name="claude:search"
-      content="A partner screening scorecard for Taiwanese software firms exploring Vietnam. A person scores a candidate on six weighted criteria, marks each as supported, partial, unknown or conflict, and gets a next step and a ranked list of questions for the first call. It has a worked CMC Global example, a practice scorecard with a short survey and a blank scorecard. Also known as a vendor evaluation matrix or partner checklist."
+      content="A partner screening tool for Taiwanese software firms exploring Vietnam. A person marks the evidence on weighted criteria as supported, partial, unknown, conflict, does not meet requirement or not applicable, and gets a screening recommendation, must-have checks, ranked questions, a call brief and a place to record the decision. It has a worked CMC Global example, a practice case with a short survey and assessments saved in the browser. Also known as a vendor evaluation matrix or partner checklist."
     />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap"
-    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body>
     <header>
-      <div class="banner">
-        <div class="w">
-          <div class="brand">
-            <svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true">
-              <circle cx="14" cy="14" r="13.5" fill="#012075" stroke="#ffffff66" />
-              <circle cx="14" cy="14" r="8.5" fill="none" stroke="#fff" stroke-width="2" />
-              <circle cx="14" cy="14" r="3" fill="#febd54" />
+      <div class="w bar-top">
+        <div class="brand">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="13.5" fill="#0b2350" stroke="#ffffff66" />
+            <circle cx="14" cy="14" r="8.5" fill="none" stroke="#fff" stroke-width="2" />
+            <circle cx="14" cy="14" r="3" fill="#febd54" />
+          </svg>
+          <div>
+            <svg class="flag" viewBox="0 0 240 160" aria-hidden="true">
+              <path fill="#da251d" d="M0 0h240v160H0z" />
+              <path
+                fill="#ff0"
+                d="M120.0 32.0L130.8 65.2L165.7 65.2L137.4 85.7L148.2 118.8L120.0 98.3L91.8 118.8L102.6 85.7L74.3 65.2L109.2 65.2Z"
+              /></svg
+            >VN–TW<svg class="flag" viewBox="0 0 240 160" aria-hidden="true">
+              <path fill="#fe0000" d="M0 0h240v160H0z" />
+              <path fill="#000095" d="M0 0h120v80H0z" />
+              <path
+                fill="#fff"
+                d="M60.0 10.0L64.0 25.0L75.0 14.0L71.0 29.0L86.0 25.0L75.0 36.0L90.0 40.0L75.0 44.0L86.0 55.0L71.0 51.0L75.0 66.0L64.0 55.0L60.0 70.0L56.0 55.0L45.0 66.0L49.0 51.0L34.0 55.0L45.0 44.0L30.0 40.0L45.0 36.0L34.0 25.0L49.0 29.0L45.0 14.0L56.0 25.0Z"
+              />
+              <circle cx="60" cy="40" r="17" fill="#000095" />
+              <circle cx="60" cy="40" r="15" fill="#fff" />
             </svg>
-            <div>
-              <svg class="flag" viewBox="0 0 240 160" aria-hidden="true">
-                <path fill="#da251d" d="M0 0h240v160H0z" />
-                <path
-                  fill="#ff0"
-                  d="M120.0 32.0L130.8 65.2L165.7 65.2L137.4 85.7L148.2 118.8L120.0 98.3L91.8 118.8L102.6 85.7L74.3 65.2L109.2 65.2Z"
-                /></svg
-              >VN–TW<svg class="flag" viewBox="0 0 240 160" aria-hidden="true">
-                <path fill="#fe0000" d="M0 0h240v160H0z" />
-                <path fill="#000095" d="M0 0h120v80H0z" />
-                <path
-                  fill="#fff"
-                  d="M60.0 10.0L64.0 25.0L75.0 14.0L71.0 29.0L86.0 25.0L75.0 36.0L90.0 40.0L75.0 44.0L86.0 55.0L71.0 51.0L75.0 66.0L64.0 55.0L60.0 70.0L56.0 55.0L45.0 66.0L49.0 51.0L34.0 55.0L45.0 44.0L30.0 40.0L45.0 36.0L34.0 25.0L49.0 29.0L45.0 14.0L56.0 25.0Z"
-                />
-                <circle cx="60" cy="40" r="17" fill="#000095" />
-                <circle cx="60" cy="40" r="15" fill="#fff" />
-              </svg>
-              <b>Partnership Radar</b>
-            </div>
-            <span>Prototype 03.1</span>
+            <b>Partnership Radar</b>
           </div>
-          <p class="lead">From business introductions to informed partnership decisions.</p>
-          <p class="sub">
-            Evaluate potential Vietnamese partners, identify evidence gaps, and prepare your first business
-            conversation.
-          </p>
         </div>
-      </div>
-      <div class="nav">
-        <nav class="tabs w" aria-label="Scorecard views">
-          <a href="#cmc-global" data-v="cmc">View Example</a>
-          <a href="#practice" data-v="practice">Try the Scorecard</a>
-          <a href="#my-candidate" data-v="mine">Evaluate a Partner</a>
+        <nav class="tabs" aria-label="Main">
+          <a href="#cmc-global" data-v="cmc">Example</a>
+          <a href="#practice" data-v="practice">Practice</a>
+          <a href="#about" data-v="about">About <span class="wide">&amp; Methodology</span></a>
+          <a href="#my-candidate" data-v="mine" class="cta" id="nav-new">New Assessment</a>
         </nav>
+      </div>
+      <div class="hero" id="hero">
+        <div class="w">
+          <p class="lead">Find the right implementation partner in Vietnam.</p>
+          <p>Screen potential partners, identify evidence gaps, and prepare your first business conversation.</p>
+        </div>
       </div>
     </header>
 
-    <main class="w">
-      <div class="eval">
-        <section class="top">
-          <div>
-            <h1 id="title">Should we contact CMC Global?</h1>
-            <p class="g" id="goal">
-              Read six facts, score six criteria and answer four short questions. Only question 3 is optional.
-            </p>
-            <p id="src">Company account only. This is an illustration, not an endorsement.</p>
-          </div>
-          <div class="jump">
-            <button id="start" class="main" type="button">Start Assessment</button>
-            <button id="jump" type="button">Jump to Results</button>
-          </div>
-        </section>
-
-        <ol class="steps" aria-label="How it works">
-          <li>
-            <i aria-hidden="true">1</i>
-            <div><b>Review the evidence</b> <span>Read a dated source and note what it says.</span></div>
-          </li>
-          <li>
-            <i aria-hidden="true">2</i>
-            <div><b>Assess six criteria</b> <span>Choose a status, link its sources and write a question.</span></div>
-          </li>
-          <li>
-            <i aria-hidden="true">3</i>
-            <div><b>Decide your next step</b> <span>Read the recommendation, then make your own decision.</span></div>
-          </li>
-        </ol>
-
-        <section class="draft" id="draft" aria-label="Draft" hidden>
-          <p id="d-msg" role="status"></p>
-          <div>
-            <button data-save type="button">Save draft</button>
-            <button id="d-load" type="button">Restore draft</button>
-            <button id="d-del" type="button">Delete saved draft</button>
-          </div>
-        </section>
-
-        <div class="meta" id="meta" tabindex="-1" role="group" aria-label="Candidate information" hidden>
-          <p><i aria-hidden="true">*</i> Required fields</p>
-          <label
-            >Candidate name <i aria-hidden="true">*</i
-            ><input
-              id="m-name"
-              aria-required="true"
-              aria-describedby="er-m-name"
-              placeholder="Enter the company you want to evaluate."
-              maxlength="80" /><span class="er" id="er-m-name" hidden></span
-          ></label>
-          <label
-            >Evaluation date <i aria-hidden="true">*</i
-            ><input id="m-date" type="date" aria-required="true" aria-describedby="er-m-date" /><span
-              class="er"
-              id="er-m-date"
-              hidden
-            ></span
-          ></label>
-          <label class="full"
-            >Business objective <i aria-hidden="true">*</i
-            ><textarea
-              id="m-goal"
-              aria-required="true"
-              aria-describedby="er-m-goal"
-              placeholder="For example, find a Vietnamese partner to implement our software and train local factory staff."
-              maxlength="200"
-            ></textarea
-            ><span class="er" id="er-m-goal" hidden></span
-          ></label>
+    <main class="w" id="work">
+      <section class="head">
+        <div>
+          <h1 id="title">Should we contact CMC Global?</h1>
+          <p id="lead-cmc">
+            <span class="tag">Read only</span> <span class="tag">Original six-criterion framework</span> A worked
+            example from one company account. It is an illustration, not an endorsement.
+          </p>
+          <p id="lead-practice" hidden>
+            <span class="tag">Original six-criterion framework</span> Read six facts, score six criteria and answer four
+            short questions. Only question 3 is optional.
+          </p>
+          <p id="lead-mine" hidden>
+            <span class="tag">Updated seven-criterion framework</span> Record what you know. The page shows what is
+            missing and what to do next.
+          </p>
         </div>
+        <button id="start" class="main" type="button">Review Assessment</button>
+      </section>
 
-        <section class="lib" id="req" aria-labelledby="req-h" hidden>
-          <h2 id="req-h">Business requirement</h2>
-          <p id="req-g"></p>
-          <dl id="req-m"></dl>
-          <p>A candidate stays off the shortlist until both must-haves are verified.</p>
+      <section class="panel saved" id="saved" aria-labelledby="saved-h" hidden>
+        <div class="ph">
+          <h2 id="saved-h">Saved assessments</h2>
+          <button id="new" type="button">Start a blank assessment</button>
+        </div>
+        <ul id="list"></ul>
+      </section>
+
+      <fieldset class="mode" id="mode" hidden>
+        <legend>How much do you want to enter?</legend>
+        <label
+          ><input type="radio" name="mode" value="quick" /><span
+            ><b>Quick Screening</b> Choose a status for each criterion. It takes the least typing, but nothing is
+            verified, so it never recommends a shortlist.</span
+          ></label
+        >
+        <label
+          ><input type="radio" name="mode" value="full" /><span
+            ><b>Detailed Assessment</b> Add evidence, sources and questions. You can switch at any time and keep what
+            you entered.</span
+          ></label
+        >
+      </fieldset>
+
+      <p class="privacy" id="privacy"></p>
+
+      <div class="prog" id="prog-bar" role="region" aria-label="Progress">
+        <div class="pi">
+          <b id="prog"></b><span class="seg" id="seg" aria-hidden="true"></span><span id="prog-m"></span
+          ><button id="fix" type="button" class="link"></button>
+        </div>
+        <div class="pa">
+          <span id="d-msg" role="status"></span><button data-save id="save" type="button">Save Draft</button
+          ><button id="view" class="main" type="button">View Results</button>
+        </div>
+      </div>
+      <div id="form">
+        <section class="panel" id="meta" tabindex="-1" aria-labelledby="meta-h" hidden>
+          <h2 id="meta-h">Candidate</h2>
+          <p class="soft"><i class="req" aria-hidden="true">*</i> Required fields</p>
+          <div class="grid2">
+            <label class="f"
+              >Candidate name <i class="req" aria-hidden="true">*</i
+              ><input
+                id="m-name"
+                data-t="name"
+                aria-required="true"
+                aria-describedby="er-m-name"
+                placeholder="Enter the company you want to evaluate."
+                maxlength="80" /><span class="er" id="er-m-name" hidden></span
+            ></label>
+            <label class="f"
+              >Evaluation date <i class="req" aria-hidden="true">*</i
+              ><input id="m-date" data-t="date" type="date" aria-required="true" aria-describedby="er-m-date" /><span
+                class="er"
+                id="er-m-date"
+                hidden
+              ></span
+            ></label>
+            <label class="f full"
+              >Business objective <i class="req" aria-hidden="true">*</i
+              ><textarea
+                id="m-goal"
+                data-t="goal"
+                aria-required="true"
+                aria-describedby="er-m-goal"
+                placeholder="For example, find a Vietnamese partner to implement our software and train local factory staff."
+                maxlength="200"
+              ></textarea
+              ><span class="er" id="er-m-goal" hidden></span
+            ></label>
+          </div>
         </section>
 
-        <section class="facts" id="facts" hidden>
-          <h2>What the vendor reports <span class="tag">For reference</span></h2>
+        <section class="panel" id="facts" aria-labelledby="facts-h" hidden>
+          <h2 id="facts-h">What the vendor reports</h2>
           <ul>
             <li>CMC Global published the case on September 29, 2025.</li>
             <li>The project standardized SAP S/4HANA for an unnamed client in energy operations.</li>
@@ -162,203 +171,228 @@
           </p>
         </section>
 
-        <section class="lib" aria-labelledby="lib-h">
+        <section class="panel" id="req" aria-labelledby="req-h" hidden>
+          <h2 id="req-h">Business requirement</h2>
+          <p id="req-g"></p>
+          <dl id="req-m"></dl>
+          <p class="soft">A candidate stays off the shortlist until both must-haves are verified.</p>
+        </section>
+
+        <section class="panel" id="lib" aria-labelledby="lib-h">
           <h2 id="lib-h">Sources</h2>
-          <p id="lib-n">
-            Add each source once, then link it to the evidence it supports. One source can support several criteria. For
-            a call or interview, leave the URL empty. Its name, type and date identify it.
+          <p class="soft" id="lib-n">
+            Add each source once, then link it to the criteria it supports. For a call or interview, leave the URL
+            empty.
           </p>
           <div id="cards"></div>
           <button id="add" type="button">Add a source</button>
         </section>
 
-        <section class="help" aria-label="Guidance">
-          <details class="defs" id="defs">
-            <summary>What each status means</summary>
-            <dl>
-              <div>
-                <dt><span class="st" data-s="Supported">Supported</span></dt>
-                <dd>A customer or independent source confirms it.</dd>
-                <dd>Needs evidence and that source.</dd>
-              </div>
-              <div>
-                <dt><span class="st" data-s="Partial">Partial</span></dt>
-                <dd>Only the vendor says it, or it covers part of the need.</dd>
-                <dd>Needs evidence and its source.</dd>
-              </div>
-              <div>
-                <dt><span class="st" data-s="Unknown">Unknown</span></dt>
-                <dd>No source you have read covers it. It does not mean the company lacks the ability.</dd>
-                <dd>Needs a question.</dd>
-              </div>
-              <div>
-                <dt><span class="st" data-s="Conflict">Conflict</span></dt>
-                <dd>Two sources disagree.</dd>
-                <dd>Needs a description and two different sources, each with a type.</dd>
-              </div>
-            </dl>
-            <p>
-              A must-have that is not Supported also needs a question. The page checks that fields are filled in and
-              that two conflicting sources are not the same document. It cannot check that a source is genuine or
-              independent, or that the evidence is true.
-            </p>
-          </details>
-
-          <details class="defs" id="how-q">
-            <summary>How to write a useful question</summary>
-            <ul>
-              <li>
-                <b>Ask about real work.</b> “When did your team last do this, and what was hardest?” tells you more than
-                “Can you do this?”
-              </li>
-              <li><b>Ask what would settle the gap.</b> Name the person, document or date that would answer it.</li>
-              <li>
-                <b>Look for what could prove you wrong.</b> Do not only ask for answers that support your first
-                impression.
-              </li>
-            </ul>
-          </details>
-
-          <details class="defs" id="why-p">
-            <summary id="why-w">Why these weights?</summary>
-            <p>
-              These are suggested weights for a cross-border software project. They follow the author’s view of what
-              matters most in this situation. No empirical research has confirmed them.
-            </p>
-            <dl>
-              <dt>Strategic fit, 25%</dt>
-              <dd>If the partner’s work does not match your product, the other criteria matter less.</dd>
-              <dt>Market fit, 20%</dt>
-              <dd>Experience with customers like yours lowers the risk of a first project.</dd>
-              <dt>Delivery capacity, 20%</dt>
-              <dd>You depend on the partner’s team to install the software and train users in another country.</dd>
-              <dt>Credibility, 15%</dt>
-              <dd>A vendor’s own claims need outside confirmation, which is harder to get from abroad.</dd>
-              <dt>Communication, 10%</dt>
-              <dd>
-                The teams work across languages. In Evaluate a Partner, mark it as a must-have if your users need
-                training in Vietnamese.
-              </dd>
-              <dt>Sustainability, 10%</dt>
-              <dd>
-                This covers your client’s reporting and compliance requirements, not a general view of the partner. If
-                your project has none, lower this weight in Evaluate a Partner and give the points to another criterion.
-                At 0% its question moves behind the others, but it still needs a status.
-              </dd>
-            </dl>
-          </details>
-        </section>
-        <div class="hint">
-          <p>
-            Weights prioritize verification questions. They do not represent an overall vendor quality score.
-            <span id="mode"></span>
-          </p>
-          <p id="w-msg" role="status"></p>
-          <button id="restore" data-restore type="button">Restore default weights</button>
-        </div>
-
-        <section id="assess" tabindex="-1" aria-label="Assessment">
-          <div class="prog">
-            <div>
-              <span id="prog"></span><span id="fix"></span><span class="seg" id="seg" aria-hidden="true"></span>
-            </div>
-            <button id="view" class="main" type="button">View Results</button>
+        <section class="panel" id="assess" tabindex="-1" aria-labelledby="as-h">
+          <div class="ph">
+            <h2 id="as-h">Criteria</h2>
+            <button id="all" type="button" class="link"></button>
           </div>
-          <table class="stack">
-            <colgroup>
-              <col style="width: 19%" />
-              <col style="width: 9%" />
-              <col style="width: 29%" />
-              <col style="width: 14%" />
-              <col />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Criterion</th>
-                <th>Weight</th>
-                <th>What the evidence says</th>
-                <th>Status</th>
-                <th>Question for the first call</th>
-              </tr>
-            </thead>
-            <tbody id="rows"></tbody>
-          </table>
-          <p class="tw" id="wsum" role="status" hidden></p>
+          <div class="help">
+            <details id="custom" hidden>
+              <summary>Customize weights and must-haves</summary>
+              <p class="soft">
+                Weights decide which gaps to verify first. They are not a score for the company. A must-have is a
+                requirement the project cannot work without.
+              </p>
+              <table class="wt">
+                <thead>
+                  <tr>
+                    <th scope="col">Criterion</th>
+                    <th scope="col">Weight (%)</th>
+                    <th scope="col">Must-have</th>
+                  </tr>
+                </thead>
+                <tbody id="w-rows"></tbody>
+              </table>
+              <div class="wf">
+                <p class="tw" id="wsum" role="status"></p>
+                <button data-restore id="restore" type="button">Restore default weights</button>
+              </div>
+              <p id="w-msg" role="status"></p>
+            </details>
+            <details id="defs">
+              <summary>What each status means</summary>
+              <dl id="def-l"></dl>
+              <p class="soft">
+                The page checks that fields are filled in and that two conflicting sources are not the same document. It
+                cannot check that a source is genuine or that the evidence is true.
+              </p>
+            </details>
+            <details id="how-q">
+              <summary>How to write a useful question</summary>
+              <ul>
+                <li>
+                  <b>Ask about real work.</b> “When did your team last do this, and what was hardest?” tells you more
+                  than “Can you do this?”
+                </li>
+                <li><b>Ask what would settle the gap.</b> Name the person, document or date that would answer it.</li>
+                <li>
+                  <b>Look for what could prove you wrong.</b> Do not only ask for answers that support your first
+                  impression.
+                </li>
+              </ul>
+            </details>
+          </div>
+          <p id="quick-n" class="note" hidden>
+            Quick Screening does not check evidence. “Supported” counts as Partial until a customer or independent
+            source is linked in Detailed Assessment.
+          </p>
+          <ol class="crits" id="rows"></ol>
+          <button id="go-full" type="button" hidden>Continue to Detailed Assessment</button>
         </section>
       </div>
 
       <section class="res" id="results" tabindex="-1" aria-labelledby="res-h">
-        <div class="hd">
+        <div class="ph">
           <h2 id="res-h">Results</h2>
-          <button id="back" type="button">Back to Assessment</button>
+          <button id="back" type="button" class="link">Back to the assessment</button>
         </div>
+        <section class="panel over" aria-label="Candidate overview">
+          <div>
+            <h3 id="ov-n"></h3>
+            <p id="ov-g"></p>
+            <p class="soft" id="ov-d"></p>
+          </div>
+          <button id="brief-b" class="main" type="button">Prepare Call Brief</button>
+        </section>
         <div class="out">
           <div>
-            <section class="rec" aria-live="polite">
-              <h3>Screening recommendation <span class="tag">From the system</span></h3>
-              <div class="verdict">
-                <span id="ico" aria-hidden="true"></span>
-                <div id="dec"></div>
+            <section class="panel rec" id="rec" aria-labelledby="rec-h">
+              <h3 id="rec-h">Screening recommendation</h3>
+              <div aria-live="polite">
+                <div class="verdict">
+                  <span id="ico" aria-hidden="true"></span>
+                  <p id="dec"></p>
+                </div>
+                <p id="why"></p>
               </div>
-              <p id="why"></p>
-            </section>
-            <section aria-labelledby="ask-h">
-              <h3 id="ask-h">Priority questions</h3>
-              <ol class="qs" id="ask"></ol>
-              <p id="ask-0"></p>
-              <details id="more">
-                <summary>View all open questions</summary>
-                <ol class="qs" id="ask2"></ol>
-              </details>
-              <p class="cap">
-                Conflicts come first, then must-haves that are not verified, then the other gaps by weight.
-              </p>
-            </section>
-            <section id="call" aria-labelledby="call-h" hidden>
-              <h3 id="call-h">Prepare the first call <span class="tag">Optional</span></h3>
-              <p>A partner needs a reason to say yes. Note what both sides could gain.</p>
-              <label for="offer">What we can offer</label
-              ><textarea
-                id="offer"
-                maxlength="400"
-                placeholder="For example, a paid pilot, product training or client introductions."
-              ></textarea>
-              <label for="want">What this partner may want</label
-              ><textarea
-                id="want"
-                maxlength="400"
-                aria-describedby="want-n"
-                placeholder="For example, long-term projects or access to clients in Taiwan."
-              ></textarea>
-              <p class="cap" id="want-n">
-                The second note is your assumption until the partner confirms it. Neither note changes the
-                recommendation.
-              </p>
-            </section>
-          </div>
-          <div>
-            <section aria-labelledby="cov-h">
-              <h3 id="cov-h" tabindex="-1">Evidence coverage</h3>
-              <p class="tw" id="cov-t" hidden></p>
-              <div class="off" id="cov-off" hidden>
-                <p>
-                  Evidence coverage is temporarily unavailable. Adjust the total weight to 100% to view the results.
+              <div class="nexta" id="na">
+                <b>Recommended next action</b>
+                <p id="na-p"></p>
+              </div>
+              <div id="crit-o"></div>
+              <details id="how">
+                <summary>How this was decided</summary>
+                <ul id="trace"></ul>
+                <p class="soft">
+                  The page tests these points in a fixed order. The percentages are the author’s assumptions, not
+                  research findings. You make the final decision.
                 </p>
+              </details>
+            </section>
+            <section class="panel" aria-labelledby="must-h">
+              <h3 id="must-h">Must-have verification</h3>
+              <ul class="stats" id="stats"></ul>
+              <div id="must"></div>
+            </section>
+            <section class="panel" aria-labelledby="cov-h">
+              <h3 id="cov-h" tabindex="-1">Evidence coverage</h3>
+              <div class="off" id="cov-off" hidden>
+                <p>Percentages are unavailable until the weights total 100%.</p>
+                <p class="tw" id="cov-t"></p>
                 <button data-restore type="button">Restore default weights</button>
               </div>
               <div class="bar" id="bar" role="img"></div>
               <table class="cov">
+                <thead class="vh">
+                  <tr>
+                    <th scope="col">Status</th>
+                    <th scope="col">Criteria</th>
+                    <th scope="col">Share of the applicable weight</th>
+                  </tr>
+                </thead>
                 <tbody id="cov"></tbody>
               </table>
-              <p class="cap" id="cov-c">This chart represents evidence coverage, not vendor performance.</p>
+              <p class="soft" id="cov-c">
+                This shows how much you know. It does not measure the vendor’s quality or performance.
+              </p>
             </section>
-            <section class="mine" aria-labelledby="fh">
-              <h3 id="fh">Your Decision</h3>
-              <select id="final" aria-labelledby="fh"></select>
+          </div>
+          <div>
+            <section class="panel" aria-labelledby="ask-h">
+              <h3 id="ask-h">Priority questions</h3>
+              <ol class="qs" id="ask"></ol>
+              <p id="ask-0"></p>
+              <details id="more">
+                <summary>View All Questions</summary>
+                <ol class="qs" id="ask2"></ol>
+              </details>
+              <button id="mail" type="button">Copy as a written request</button>
+            </section>
+            <section class="panel" id="call" aria-labelledby="call-h" hidden>
+              <h3 id="call-h">First-call preparation</h3>
+              <p class="soft">Optional notes for the call brief. They do not change the recommendation.</p>
+              <div class="grid2">
+                <label class="f"
+                  >Partnership opportunity<textarea
+                    id="opp"
+                    data-t="opp"
+                    maxlength="400"
+                    placeholder="For example, a joint pilot with one factory client."
+                  ></textarea>
+                </label>
+                <label class="f"
+                  >What we can offer<textarea
+                    id="offer"
+                    data-t="offer"
+                    maxlength="400"
+                    placeholder="For example, a paid pilot, product training or client introductions."
+                  ></textarea>
+                </label>
+                <label class="f"
+                  >What this partner may want <small>Your assumption until they confirm it</small
+                  ><textarea
+                    id="want"
+                    data-t="want"
+                    maxlength="400"
+                    placeholder="For example, long-term projects or access to clients in Taiwan."
+                  ></textarea>
+                </label>
+                <label class="f"
+                  >Expected meeting outcome<textarea
+                    id="outcome"
+                    data-t="outcome"
+                    maxlength="400"
+                    placeholder="For example, agree on who would staff a four-week pilot."
+                  ></textarea>
+                </label>
+              </div>
+            </section>
+            <section class="panel mine" aria-labelledby="fh">
+              <h3 id="fh">Managerial decision</h3>
+              <p class="soft" id="final-n"></p>
+              <label class="f" id="final-l"
+                >Decision<select id="final" data-t="act" aria-describedby="final-w"></select
+              ></label>
               <p id="final-p"></p>
-              <p class="cap" id="final-n"></p>
-              <label for="next">Reason and next step</label><textarea id="next" maxlength="600"></textarea>
+              <p class="warn" id="final-w" role="status" hidden></p>
+              <label class="f" id="next-l"
+                >Decision rationale<textarea id="next" data-t="next" maxlength="600"></textarea>
+              </label>
               <p id="next-p" class="ro"></p>
+              <div class="grid2" id="follow-g">
+                <label class="f full"
+                  >Next action<input
+                    id="todo"
+                    data-t="todo"
+                    maxlength="160"
+                    placeholder="For example, send the three questions."
+                /></label>
+                <label class="f"
+                  >Responsible person or role<input
+                    id="owner"
+                    data-t="owner"
+                    maxlength="80"
+                    placeholder="For example, BD Manager"
+                /></label>
+                <label class="f">Follow-up date<input id="follow" data-t="follow" type="date" /></label>
+              </div>
             </section>
           </div>
         </div>
@@ -383,35 +417,119 @@
           <legend>4. Would you use this scorecard on a real business lead? <small>Required</small></legend>
           <div class="opts" id="o-use"></div>
         </fieldset>
-        <p style="margin-top: 20px">
+        <p class="hint">
           This page does not send or save your answers. Press “Copy my answers”, then paste them into your LinkedIn
           reply to me. Please send one response and leave out private company records. The copied text also says whether
-          you used the pilot link and whether you opened View Example during this visit.
+          you used the pilot link and whether you opened Example during this visit.
         </p>
         <p id="need" role="status"></p>
       </section>
-      <section class="acts">
+
+      <section class="acts" aria-label="Save and export">
         <p id="note"></p>
         <div>
-          <a class="btn" id="cta" href="#my-candidate">Evaluate a Partner</a>
+          <a class="btn main" id="cta" href="#my-candidate">Start your own assessment</a>
           <button id="reset" type="button">Reset this case</button>
-          <button id="save2" data-save type="button">Save draft</button>
+          <button id="save2" data-save type="button">Save Draft</button>
           <button id="csv" type="button">Export CSV</button>
           <button id="notion" type="button">Copy for Notion</button>
-          <button id="copy" class="main" type="button">Copy scorecard</button>
+          <button id="copy" type="button">Copy scorecard</button>
         </div>
       </section>
-      <div id="mwrap" hidden>
-        <label for="manual">Your browser blocked copying. Select this text and copy it.</label
-        ><textarea id="manual" readonly></textarea>
+      <div id="mhome">
+        <div id="mwrap" hidden>
+          <label for="manual">Your browser blocked copying. Select this text and copy it.</label
+          ><textarea id="manual" readonly></textarea>
+        </div>
       </div>
+    </main>
 
-      <details class="strategy" id="strategy">
-        <summary><h2>Marketing strategy behind this tool</h2></summary>
+    <main class="w about" id="about-v" hidden>
+      <h1 tabindex="-1" id="about-h">About &amp; Methodology</h1>
+      <nav class="toc" aria-label="On this page">
+        <button type="button" class="link" data-to="ab-project">The project</button
+        ><button type="button" class="link" data-to="ab-rules">How it decides</button
+        ><button type="button" class="link" data-to="ab-weights">Criteria and weights</button
+        ><button type="button" class="link" data-to="strategy">Marketing strategy</button
+        ><button type="button" class="link" data-to="ab-privacy">Privacy and AI</button>
+      </nav>
+      <section class="panel" id="ab-project" tabindex="-1">
+        <h2>The project</h2>
+        <p>
+          Tran Dang Minh Dac, a Global MBA student at Tunghai University, built this prototype for the VN–TW B2B Growth
+          &amp; Partnership Radar. It is for business development managers at small and mid-size Taiwanese software
+          firms that need an implementation partner in Vietnam.
+        </p>
+        <p>
+          <b>Please note:</b> This project is an individual assignment for the course Marketing Strategy in the Digital
+          Age.
+        </p>
+        <p>Version: Prototype Version 04</p>
+      </section>
+      <section class="panel" id="ab-rules" tabindex="-1">
+        <h2>How it decides</h2>
+        <p>
+          Fixed rules turn your entries into one of six recommendations. The rules look at the evidence in this order:
+          confirmed incompatibilities, relevance and coverage, conflicts, must-haves, strategic fit. The same entries
+          always give the same result.
+        </p>
+        <table class="ab">
+          <thead>
+            <tr>
+              <th scope="col">Recommendation</th>
+              <th scope="col">When it appears</th>
+            </tr>
+          </thead>
+          <tbody id="ab-levels"></tbody>
+        </table>
+        <h3>The assumptions behind it</h3>
+        <ul id="ab-limits"></ul>
+        <p>
+          The author chose these percentages. No research has confirmed them. They can be changed in one place,
+          <code>RULES</code> in <code>assets/js/config.js</code>.
+        </p>
+        <h3>What it does not do</h3>
+        <ul>
+          <li>
+            It does not score or rank companies. Evidence coverage shows how much you know, not how good the vendor is.
+          </li>
+          <li>It does not treat missing information as poor capability.</li>
+          <li>
+            It checks that fields are filled in and looks for duplicate sources. It cannot tell whether a source is
+            genuine or independent, or whether the evidence is true.
+          </li>
+          <li>You make the final decision, and you can disagree with the recommendation.</li>
+        </ul>
+      </section>
+      <section class="panel" id="ab-weights" tabindex="-1">
+        <h2>Criteria and weights</h2>
+        <p>
+          Example and Practice keep the original framework with six criteria and four statuses, so earlier course
+          material and pilot answers stay comparable. New Assessment adds Commercial compatibility and two statuses, and
+          you can change its weights and must-haves.
+        </p>
+        <table class="ab fw">
+          <thead>
+            <tr>
+              <th scope="col">Criterion</th>
+              <th scope="col">Original</th>
+              <th scope="col">Updated</th>
+              <th scope="col">Why it matters</th>
+            </tr>
+          </thead>
+          <tbody id="ab-fw"></tbody>
+        </table>
+        <p>
+          These weights follow the author’s view of a cross-border software project. No empirical research has confirmed
+          them.
+        </p>
+      </section>
+      <section class="panel" id="strategy" tabindex="-1">
+        <h2>Marketing strategy behind this tool</h2>
         <p>
           This prototype applies ideas from the course Marketing Strategy in the Digital Age (GMBA, Tunghai University).
         </p>
-        <dl>
+        <dl class="strat">
           <div>
             <dt>Segmentation, targeting and positioning</dt>
             <dd>
@@ -430,8 +548,8 @@
           <div>
             <dt>Customer perceived value</dt>
             <dd>
-              The benefits are a clear next step, ranked questions and notes to share. The tool keeps the sacrifices
-              low: no price, no login, no installation and six criteria.
+              The benefits are a clear next step, ranked questions and a call brief to share. The tool keeps the
+              sacrifices low: no price, no login, no installation and a quick mode with little typing.
             </dd>
           </div>
           <div>
@@ -451,73 +569,79 @@
           <div>
             <dt>Win-win negotiation</dt>
             <dd>
-              Cooperation has to benefit both sides. Evaluate a Partner therefore asks what you can offer and what the
-              partner may want, next to your own questions.
+              Cooperation has to benefit both sides. New Assessment therefore asks what you can offer, what the partner
+              may want and whether the commercial terms can work.
             </dd>
           </div>
         </dl>
         <p>
           <b>Still an opportunity hypothesis.</b> The target audience, their job and the value of this tool are the
-          author’s assumptions. The pilot in Try the Scorecard is there to test them.
+          author’s assumptions. The pilot in Practice is there to test them.
         </p>
-      </details>
+      </section>
+      <section class="panel" id="ab-privacy" tabindex="-1">
+        <h2>Privacy, AI and data sources</h2>
+        <h3>Privacy</h3>
+        <p>
+          Nothing you type is sent to a server. It stays in the open page and is gone when you close or reload it. In
+          New Assessment, “Save Draft” and “Duplicate” keep assessments in this browser until you delete them. Anyone
+          who uses this browser can open them. Survey answers in Practice are never saved.
+        </p>
+        <p>
+          Do not enter personal data or confidential company information. There is no login. Fonts load from Google
+          Fonts.
+        </p>
+        <h3>AI disclosure</h3>
+        <p>
+          This site was built with AI assistance. The scorecard does not use AI. Fixed rules turn what you enter into a
+          recommendation.
+        </p>
+        <h3>Data sources</h3>
+        <p>
+          The example uses one
+          <a
+            href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/"
+            target="_blank"
+            rel="noopener"
+            >case study published by CMC Global</a
+          >, last checked on December 29, 2026. This site is independent of CMC Global and does not endorse or rate any
+          company.
+        </p>
+      </section>
     </main>
 
     <footer>
       <div class="w">
-        <div>
-          <h2>About</h2>
-          <p>
-            Tran Dang Minh Dac, a Global MBA student at Tunghai University, built this prototype for the VN–TW B2B
-            Growth &amp; Partnership Radar. It is for business development managers at Taiwanese software companies.
-          </p>
-          <p>
-            <b>Please note:</b> This project is an individual assignment for the course Marketing Strategy in the
-            Digital Age.
-          </p>
-          <p>Version: Prototype 03.1</p>
-        </div>
-        <div>
-          <h2>Data sources</h2>
-          <p>
-            The example uses one
-            <a
-              href="https://cmcglobal.com.vn/casestudies/optimizing-energy-operations-with-sap-s-4hana-faster-interfaces-and-leaner-workflows/"
-              target="_blank"
-              rel="noopener"
-              >case study published by CMC Global</a
-            >, last checked on December 29, 2026. This site is independent of CMC Global and does not endorse or rate
-            any company.
-          </p>
-        </div>
-        <div>
-          <h2>AI disclosure</h2>
-          <p>
-            This site was built with AI assistance. The scorecard does not use AI. Fixed rules turn what you enter into
-            a recommendation.
-          </p>
-        </div>
-        <div>
-          <h2>Privacy</h2>
-          <p>
-            Nothing you type is sent to a server. It stays in the open page and is gone when you close or reload it.
-          </p>
-          <p>
-            In Evaluate a Partner, “Save draft” keeps one draft in this browser until you delete it. Anyone who uses
-            this browser can open it. Survey answers in Try the Scorecard are never saved.
-          </p>
-          <p>
-            Do not enter personal data or confidential company information. There is no login. Fonts load from Google
-            Fonts.
-          </p>
-        </div>
+        <p>
+          <b>Please note:</b> This project is an individual assignment for the course Marketing Strategy in the Digital
+          Age.
+        </p>
+        <p>
+          Prototype Version 04 · Nothing you type is sent to a server · Built with AI assistance ·
+          <a href="#about">About &amp; Methodology</a>
+        </p>
       </div>
     </footer>
 
+    <dialog id="brief" aria-labelledby="brief-h">
+      <div class="bh">
+        <h2 id="brief-h">Call brief</h2>
+        <button type="button" id="brief-x">Close</button>
+      </div>
+      <div class="bb" id="brief-c" tabindex="0" role="region" aria-label="Call brief content"></div>
+      <div id="brief-m"></div>
+      <div class="bf">
+        <button type="button" id="brief-d">Download as text</button
+        ><button type="button" class="main" id="brief-y">Copy brief</button>
+      </div>
+    </dialog>
+
     <!-- Plain scripts that share one scope. The order matters: each file uses the ones above it. -->
+    <script src="assets/js/i18n.js"></script>
     <script src="assets/js/config.js"></script>
-    <script src="assets/js/state.js"></script>
     <script src="assets/js/rules.js"></script>
+    <script src="assets/js/state.js"></script>
+    <script src="assets/js/brief.js"></script>
     <script src="assets/js/export.js"></script>
     <script src="assets/js/view.js"></script>
     <script src="assets/js/app.js"></script>

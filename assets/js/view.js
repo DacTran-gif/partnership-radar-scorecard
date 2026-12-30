@@ -1,5 +1,8 @@
-// Draws the page from the current state.
+// Draws the page from the current state. Decisions come from rules.js.
 
+const $ = id => document.getElementById(id);
+// Makes text from the user safe to place inside HTML.
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const html = (id, s) => {
   const e = $(id);
   if (e.dataset.h !== s) {
@@ -10,356 +13,597 @@ const html = (id, s) => {
 const put = (id, s) => {
   if ($(id).textContent !== s) $(id).textContent = s;
 };
-function mark(id, er, msg) {
+const show = (on, ...ids) => ids.forEach(id => ($(id).hidden = !on));
+function mark(id, msg) {
   const f = $(id),
-    m = $(er);
+    m = $('er-' + id);
+  if (!f || !m) return;
   if (msg) f.setAttribute('aria-invalid', 'true');
   else f.removeAttribute('aria-invalid');
   m.hidden = !msg;
   if (m.textContent !== (msg || '')) m.textContent = msg || '';
 }
-let tried = false,
+
+// ---- Icons: simple line icons in the style of Lucide.
+const ICON = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.7v.1"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  message: '<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+  half: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  alert: '<path d="M12 4 2.8 20h18.4zM12 10v4M12 17v.1"/>',
+  x: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+  minus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  empty: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3.3"/>',
+};
+const svg = (k, n = 18) =>
+  `<svg class="i" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const STATUS_ICON = {
+  Supported: 'check',
+  Partial: 'half',
+  Unknown: 'help',
+  Conflict: 'alert',
+  [FAIL]: 'x',
+  [NA]: 'minus',
+};
+const badge = (s, words) => `<span class="st" data-s="${s}">${svg(STATUS_ICON[s] || 'empty', 16)}${words}</span>`;
+const chip = (c, x) => badge(effective(c, x), statusText(c, x));
+const mustTag = () => ` <span class="tag must">${tr('Must-have')}</span>`;
+const paint = x => (x.color ? `style="background-color:var(${x.color})` : 'class="fix" style="');
+
+// ---- What the user has done with the open form
+let tried = false, // true after an attempt to finish or export: then empty fields are marked too
   lastW = 0;
-// Candidate fields the user has emptied. Their errors also appear once all six criteria have a status, or after an export.
-const emptied = new Set();
-// Shows the source links and puts each message under its field.
-function fields() {
-  if (v === 'cmc') return;
-  const off = v === 'mine' && total() !== 100 ? total() : null;
-  cur().rows.forEach((x, i) => {
-    const E = check(x);
-    $('sb' + i).hidden = !x.e.trim() && (!x.s || x.s === 'Unknown');
+const emptied = new Set(); // candidate fields the user has cleared
+const opened = { cmc: new Set(), practice: new Set([0]), mine: new Set([0]) };
+
+const er = id => `<span class="er" id="er-${id}" hidden></span>`;
+// ---- Criteria rows
+function rows() {
+  const c = cur(),
+    ro = v === 'cmc',
+    quick = c.mode === 'quick',
+    set = FRAMEWORKS[c.fw].statuses;
+  const pick = (x, i, n) =>
+    `<select id="s${i}" data-k="s" data-i="${i}" data-s="${x.s}" aria-describedby="er-s${i}" aria-label="${esc(tr('Status of {name}', { name: n }))}"><option value="">${tr('Choose')}</option>${set.map(k => `<option value="${k}"${k === x.s ? ' selected' : ''}>${tr(k)}</option>`).join('')}</select>${er('s' + i)}`;
+  $('rows').className = quick ? 'crits quick' : 'crits';
+  $('rows').innerHTML = c.rows
+    .map((x, i) => {
+      const k = crit(c, i),
+        n = tr(k.name),
+        on = opened[v].has(i),
+        area = (f, label, hint) =>
+          `<label class="f">${tr(label)}<textarea id="${f}${i}" data-k="${f}" data-i="${i}" maxlength="400" aria-describedby="er-${f}${i}" aria-label="${esc(tr(label) + ': ' + n)}" placeholder="${esc(tr(hint))}">${esc(x[f])}</textarea>${er(f + i)}</label>`;
+      if (quick)
+        return `<li class="crit"><div class="cq"><div class="cn"><b>${n}</b><span id="hm${i}"></span><small>${tr(k.about)}</small></div><span class="cw">${tr('Weight')} <span id="hw${i}"></span></span><div class="cs">${pick(x, i, n)}</div></div></li>`;
+      const body = ro
+        ? `<dl class="ro"><div><dt>${tr('What the evidence says')}</dt><dd>${esc(x.e)}</dd></div><div><dt>${tr('Sources')}</dt><dd>${
+            used(c, x)
+              .map(z => `${tagOf(c, z)} ${esc(z.name)}`)
+              .join('; ') || tr('None. The case does not cover this.')
+          }</dd></div><div><dt>${tr('Question for the first call')}</dt><dd>${esc(x.q)}</dd></div></dl>`
+        : `${k.covers ? `<details class="covers"><summary>${tr('What this covers')}</summary><ul>${k.covers.map(s => `<li>${tr(s)}</li>`).join('')}</ul></details>` : ''}
+<div class="cg"><div>${area('e', 'What the evidence says', 'Write what your source says.')}
+<div id="sb${i}"><p class="f">${tr('Sources for this evidence')}</p><div class="links" id="a${i}" role="group" aria-label="${esc(tr('Sources for {name}', { name: n }))}" aria-describedby="er-a${i}"></div>${er('a' + i)}</div></div>
+<div><label class="f" for="s${i}">${tr('Status')}</label>${pick(x, i, n)}<p class="soft" id="sh${i}"></p>
+${area('q', 'Question for the first call', 'What would settle this?')}</div></div>
+${i < c.rows.length - 1 ? `<button type="button" data-next="${i}">${tr('Next criterion')}</button>` : ''}`;
+      return `<li class="crit"><h3><button type="button" class="ch" id="h${i}" data-open="${i}" aria-expanded="${on}" aria-controls="p${i}">${svg('chevron')}<span class="cn">${n}<span id="hm${i}"></span></span><span class="cw"><span class="vh">${tr('Weight')}</span> <span id="hw${i}"></span></span><span id="hs${i}"></span><span class="cd" id="hd${i}"></span></button></h3><div class="cp" id="p${i}"${on ? '' : ' hidden'}><p class="soft">${tr(k.about)}</p>${body}</div></li>`;
+    })
+    .join('');
+}
+function expand(i, on) {
+  if (!$('p' + i)) return;
+  opened[v][on ? 'add' : 'delete'](i);
+  $('h' + i).setAttribute('aria-expanded', on);
+  $('p' + i).hidden = !on;
+  allLabel();
+  grow();
+}
+const allOpen = () => opened[v].size === cur().rows.length;
+const allLabel = () => {
+  show(cur().mode !== 'quick', 'all');
+  put('all', tr(allOpen() ? 'Collapse all' : 'Expand all'));
+};
+// The part of a row that changes while the user types.
+function rowState() {
+  const c = cur();
+  c.rows.forEach((x, i) => {
+    const n = Object.keys(check(c, x)).length;
+    html('hm' + i, x.must ? mustTag() : '');
+    put('hw' + i, x.w + '%');
+    if ($('s' + i)) $('s' + i).dataset.s = x.s;
+    if (!$('hs' + i)) return;
+    html('hs' + i, chip(c, x));
     html(
-      'a' + i,
-      cur()
-        .sources.map(
-          z =>
-            `<label><input type="checkbox" data-k="link" data-i="${i}" data-id="${esc(z.id)}"><span><b>${tagOf(z)}</b> ${esc(z.name.trim()) || 'Unnamed source'}</span></label>`,
-        )
-        .join('') +
-        (cur().sources.length < 20 ? `<button type="button" data-add="${i}">Add another source</button>` : ''),
+      'hd' + i,
+      v === 'cmc'
+        ? ''
+        : n
+          ? `<span class="bad">${tr('{n} to fix', { n })}</span>`
+          : x.s
+            ? `<span class="ok">${svg('check', 16)}${tr('Complete')}</span>`
+            : tr(required(x) ? 'To do' : 'Optional'),
     );
-    for (const b of $('a' + i).querySelectorAll('[data-id]')) b.checked = x.src.includes(b.dataset.id);
-    $('e' + i).placeholder = x.s === 'Conflict' ? 'What do the two sources disagree on?' : '';
-    mark('e' + i, 'er-e' + i, E.e);
-    mark('a' + i, 'er-a' + i, E.a);
-    mark('q' + i, 'er-q' + i, E.q);
-    mark('s' + i, 'er-s' + i, tried && !x.s ? 'Choose a status.' : '');
-    if (v === 'mine')
-      mark(
-        'w' + i,
-        'er-w' + i,
-        off !== null && i === lastW
-          ? `Total is ${off}%. ${off < 100 ? 'Add ' + (100 - off) : 'Remove ' + (off - 100)}.`
-          : '',
-      );
-  });
-  const no = metaBad(),
-    ask = tried || cur().rows.every(x => x.s);
-  if (v === 'mine')
-    for (const k in NEED) mark('m-' + k, 'er-m-' + k, no.includes(k) && (ask || emptied.has(k)) ? NEED[k] : '');
-  cur().sources.forEach((z, i) => {
-    if (z.fixed) return;
-    const by = cur().rows.filter(x => used(x).includes(z)),
-      con = by.some(x => x.s === 'Conflict'),
-      twin =
-        by.some(x => check(x).a === SAMEDOC) &&
-        cur()
-          .sources.slice(0, i)
-          .find(o => same(o, z));
-    mark('zname' + i, 'er-zname' + i, by.length && !z.name.trim() ? 'Name this source.' : '');
-    mark(
-      'zurl' + i,
-      'er-zurl' + i,
-      z.url.trim() && !webUrl(z.url)
-        ? 'Use a full address that starts with https://, or leave this empty.'
-        : twin
-          ? `Same document as ${tagOf(twin)}.`
-          : '',
-    );
-    mark('zrev' + i, 'er-zrev' + i, con && !z.url.trim() && !dateOf(z) ? 'Enter a date.' : '');
-    mark('ztype' + i, 'er-ztype' + i, !z.type && (con || by.some(x => x.s === 'Supported')) ? 'Choose a type.' : '');
+    if ($('sh' + i)) put('sh' + i, x.s ? tr(STATUS[x.s].means) : '');
   });
 }
 
-for (const k in ASK)
-  $('o-' + k).innerHTML = ASK[k]
-    .map(
-      (x, i) =>
-        `<label><input type="radio" name="${k}" value="${x}">${k === 'rate' ? `<b>${x}</b><span>${RATE[i]}</span>` : x}</label>`,
+// ---- Weights and must-haves
+function weights() {
+  const c = cur();
+  if (!c.own) return;
+  $('w-rows').innerHTML = c.rows
+    .map((x, i) => {
+      const n = esc(tr(crit(c, i).name));
+      return `<tr><th scope="row">${n}</th><td><input type="number" min="0" max="100" id="w${i}" data-k="w" data-i="${i}" value="${x.w}" aria-label="${n}: ${tr('weight in percent')}" aria-describedby="er-w${i}">${er('w' + i)}</td><td><input type="checkbox" id="m${i}" data-k="must" data-i="${i}" aria-label="${n}: ${tr('must-have')}"${x.must ? ' checked' : ''}></td></tr>`;
+    })
+    .join('');
+}
+
+// ---- Sources
+function cards() {
+  const c = cur(),
+    f = (z, i, k, n, a) =>
+      `<label class="f">${tr(n)}<input id="z${k}${i}" data-z="${i}" data-f="${k}" value="${esc(z[k])}" aria-describedby="er-z${k}${i}" ${a}>${er('z' + k + i)}</label>`;
+  $('cards').innerHTML = c.sources
+    .map((z, i) =>
+      z.fixed
+        ? `<div class="card fixed"><b>S${i + 1}</b><div><a href="${esc(z.url)}" target="_blank" rel="noopener">${esc(z.name)}</a><small>${esc(about(z))}</small></div></div>`
+        : `<div class="card" role="group" aria-label="${tr('Source')} S${i + 1}"><b>S${i + 1}</b>${f(z, i, 'name', 'Source name', `maxlength="160" placeholder="${esc(tr('Report, page or call'))}"`)}${f(z, i, 'url', 'Source URL', 'type="url" maxlength="500" placeholder="https://"')}<label class="f">${tr('Source type')}<select id="ztype${i}" data-z="${i}" data-f="type" aria-describedby="er-ztype${i}"><option value="">${tr('Choose')}</option>${TYPES.map(k => `<option value="${k}"${k === z.type ? ' selected' : ''}>${tr(k)}</option>`).join('')}</select>${er('ztype' + i)}</label>${f(z, i, 'pub', 'Publication date', 'maxlength="40" placeholder="2026-03-15"')}${f(z, i, 'rev', 'Date reviewed', 'type="date"')}<button type="button" data-del="${i}" aria-label="${tr('Remove source')} S${i + 1}">${tr('Remove')}</button></div>`,
     )
     .join('');
-$('req-g').textContent = CMC.goal;
-$('req-m').innerHTML = Object.entries(CMC.must)
-  .map(([i, why]) => `<div><dt>${CR[i][0]} <span class="tag">Must-have</span></dt><dd>${why}</dd></div>`)
-  .join('');
+  show(v !== 'cmc' && c.sources.length < 20, 'add');
+  show(v !== 'cmc', 'lib-n');
+}
 
-function draftBar(msg) {
-  const o = readDraft();
-  $('draft').hidden = v !== 'mine';
-  $('d-load').hidden = $('d-del').hidden = !o;
+// ---- Messages under the fields
+function fields() {
+  if (v === 'cmc') return;
+  const c = cur(),
+    off = c.own && total(c) !== 100;
+  c.rows.forEach((x, i) => {
+    const E = check(c, x);
+    if ($('a' + i)) {
+      $('sb' + i).hidden = !x.e.trim() && (!x.s || x.s === 'Unknown' || x.s === NA);
+      html(
+        'a' + i,
+        c.sources
+          .map(
+            z =>
+              `<label><input type="checkbox" data-k="link" data-i="${i}" data-id="${esc(z.id)}"><span><b>${tagOf(c, z)}</b> ${esc(z.name.trim()) || tr('Unnamed source')}</span></label>`,
+          )
+          .join('') +
+          (c.sources.length < 20
+            ? `<button type="button" class="link" data-add="${i}">${tr('Add another source')}</button>`
+            : ''),
+      );
+      for (const b of $('a' + i).querySelectorAll('[data-id]')) b.checked = x.src.includes(b.dataset.id);
+    }
+    for (const k of ['e', 'a', 'q']) mark(k + i, E[k]);
+    mark('s' + i, E.s || (tried && !x.s && required(x) ? tr('Choose a status.') : ''));
+    if (c.own) mark('w' + i, off && i === lastW ? weightLine(c) : '');
+  });
+  const no = metaBad(c),
+    ask = tried || !unscored(c).length;
+  if (c.own) for (const k in NEED) mark('m-' + k, no.includes(k) && (ask || emptied.has(k)) ? tr(NEED[k]) : '');
+  c.sources.forEach((z, i) => {
+    if (z.fixed) return;
+    const by = c.rows.filter(x => used(c, x).includes(z)),
+      con = by.some(x => x.s === 'Conflict'),
+      twin = by.some(x => check(c, x).a === tr(SAMEDOC)) && c.sources.slice(0, i).find(o => same(o, z));
+    mark('zname' + i, by.length && !z.name.trim() ? tr('Name this source.') : '');
+    mark(
+      'zurl' + i,
+      z.url.trim() && !webUrl(z.url)
+        ? tr('Use a full address that starts with https://, or leave this empty.')
+        : twin
+          ? tr('Same document as {x}.', { x: tagOf(c, twin) })
+          : '',
+    );
+    mark('zrev' + i, con && !z.url.trim() && !dateOf(z) ? tr('Enter a date.') : '');
+    mark('ztype' + i, !z.type && (con || by.some(x => x.s === 'Supported')) ? tr('Choose a type.') : '');
+  });
+}
+
+// ---- Progress bar
+// Everything that still needs work, in page order: [description, function that puts the cursor there].
+function todo() {
+  const c = cur(),
+    L = metaBad(c).map(k => [tr(NEED[k]), () => $('m-' + k)]);
+  if (total(c) !== 100) L.push([weightLine(c), () => (($('custom').open = true), $('w' + lastW))]);
+  c.rows.forEach((x, i) => {
+    if (!required(x)) return;
+    const k = x.s ? Object.keys(check(c, x))[0] : 's';
+    if (!k) return;
+    L.push([
+      `${nameOf(c, x)}: ${x.s ? check(c, x)[k] : tr('Choose a status.')}`,
+      () => {
+        expand(i, true);
+        return k === 'a' ? $('a' + i).querySelector('input,button') : $(k + i);
+      },
+    ]);
+  });
+  if (!c.rows.some(applies)) L.push([general(c).at(-1), () => $('s0')]);
+  return L;
+}
+function assessed() {
+  const c = cur(),
+    R = c.rows.filter(required),
+    n = R.filter(x => x.s && !bad(c, x)).length,
+    f = facts(c),
+    L = todo(),
+    must = f.mustOpen.length;
+  put('prog', tr('{n} of {all} criteria completed', { n, all: R.length }));
+  html('seg', c.rows.map(x => `<i class="${x.s ? (bad(c, x) ? 'fix' : 'on') : ''}"></i>`).join(''));
+  put('prog-m', must ? (must === 1 ? tr('1 must-have open') : tr('{n} must-haves open', { n: must })) : '');
+  put('fix', L.length === 1 ? tr('1 open field') : tr('{n} open fields', { n: L.length }));
+  $('fix').setAttribute(
+    'aria-label',
+    L.length === 1 ? tr('Go to the 1 open field') : tr('Go to the next of {n} open fields', { n: L.length }),
+  );
+  $('fix').hidden = !L.length;
+  $('fix').title = L[0]?.[0] ?? '';
+}
+function saveState(msg) {
   put(
     'd-msg',
     msg ||
-      (o
-        ? `A draft was saved in this browser ${when(o.saved)}.${known && behind ? ' Your latest changes are not in it.' : ''}`
-        : 'Nothing is saved. Press “Save draft” to keep your work in this browser.'),
+      (v !== 'mine'
+        ? ''
+        : st.mine.id
+          ? behind
+            ? tr('Unsaved changes')
+            : tr('Saved {when}', { when: when(st.mine.stamp) })
+          : mineBlank()
+            ? ''
+            : tr('Not saved yet')),
   );
 }
-function note() {
-  $('note').textContent = {
-    cmc: '',
-    practice:
-      'Your answers are not saved or sent. They are lost if you close or reload this page before you copy them.',
-    mine: 'Nothing is sent, and nothing is saved unless you press “Save draft”. “Reset this case” clears the form but not a saved draft.',
-  }[v];
-}
-const copyLabel = b =>
-  b.id === 'notion' ? 'Copy for Notion' : v === 'practice' ? 'Copy my answers' : 'Copy scorecard';
-const resetLabel = () => ($('reset').textContent = undo?.v === v ? 'Undo ' + undo.l : 'Reset this case');
 
-// Colour and icon for each recommendation. They describe the state of the evidence, not the vendor.
-const LOOK = {
-  'Assessment incomplete': ['--soft', '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>'],
-  'Review your inputs': ['--con', '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
-  'Hold – conflicting evidence': ['--con', '<path d="M9 6v12M15 6v12"/>'],
-  'Insufficient evidence': ['--unk', '<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.7v.5M12 17.5v.1"/>'],
-  'Contact for clarification': ['--par', '<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/>'],
-  'Ready for preliminary shortlisting': ['--sup', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'],
-};
-
-// Draws the Sources list.
-function cards() {
-  const f = (z, i, k, n, a) =>
-    `<label>${n}<input id="z${k}${i}" data-z="${i}" data-f="${k}" value="${esc(z[k])}" aria-describedby="er-z${k}${i}" ${a}><span class="er" id="er-z${k}${i}" hidden></span></label>`;
-  $('cards').innerHTML = cur()
-    .sources.map((z, i) =>
-      z.fixed
-        ? `<div class="card fixed"><b>S${i + 1}</b><div><a href="${esc(z.url)}" target="_blank" rel="noopener">${esc(z.name)}</a><small>${esc(about(z))}</small></div></div>`
-        : `<div class="card" role="group" aria-label="Source S${i + 1}"><b>S${i + 1}</b>${f(z, i, 'name', 'Source name', 'maxlength="160" placeholder="Report, page or call"')}${f(z, i, 'url', 'Source URL', 'type="url" maxlength="500" placeholder="https://"')}${f(z, i, 'pub', 'Publication date', 'maxlength="40" placeholder="2026-03-15"')}${f(z, i, 'rev', 'Date reviewed', 'type="date"')}<label>Source type<select id="ztype${i}" data-z="${i}" data-f="type" aria-describedby="er-ztype${i}"><option value="">Choose</option>${TYPES.map(k => `<option${k === z.type ? ' selected' : ''}>${k}</option>`).join('')}</select><span class="er" id="er-ztype${i}" hidden></span></label><button type="button" data-del="${i}" aria-label="Remove source S${i + 1}">Remove</button></div>`,
-    )
-    .join('');
-  $('add').hidden = v === 'cmc' || cur().sources.length >= 20;
-  $('lib-n').hidden = v === 'cmc';
-}
-function assessed() {
-  const r = cur().rows,
-    n = r.filter(x => x.s).length,
-    f = r.filter(bad).length;
-  $('prog').innerHTML = `${n} of 6 <span>criteria </span>assessed`;
-  put('fix', f ? `${f} to fix` : '');
-  $('fix').hidden = !f;
-  $('seg').innerHTML = r.map(x => `<i class="${bad(x) ? 'fix' : x.s ? 'on' : ''}"></i>`).join('');
-}
-// Browsers without field-sizing need the height set from the content.
-const autosize = !CSS.supports('field-sizing', 'content');
-function grow() {
-  if (autosize)
-    for (const a of document.querySelectorAll('textarea:not(#manual)'))
-      if (a.offsetParent) {
-        a.style.height = 'auto';
-        a.style.height = a.scrollHeight + 2 + 'px';
-      }
-}
-function summary() {
-  const c = cur(),
-    [d, why] = recommend(),
-    T = tally(),
-    on = weighed(),
-    [tone, icon] = LOOK[d];
-  put('dec', d);
-  put('why', why);
+// ---- Saved assessments
+function list() {
+  const L = saved();
+  show(L.length > 0, 'saved');
   html(
-    'ico',
-    `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`,
+    'list',
+    L.map(({ id, saved: at, d }) => {
+      const n = esc(d.name.trim() || tr('Unnamed candidate')),
+        r = decide(d),
+        late = d.follow && d.follow < today(),
+        here = id === st.mine.id;
+      return `<li${here ? ' class="here"' : ''}><div><b>${n}</b>${here ? ` <span class="tag">${tr('Open')}</span>` : ''}<small>${tr('Updated {when}', { when: esc(when(at)) })}</small></div>
+<div><span class="lv">${svg(r.icon, 16)}${tr(r.name)}</span>${d.mode === 'quick' ? `<small>${tr('Quick Screening')}</small>` : ''}</div>
+<div class="fu">${d.follow ? `<b${late ? ' class="late"' : ''}>${tr(late ? 'Follow-up overdue: {date}' : 'Follow up: {date}', { date: esc(longDate(d.follow)) })}</b>` : `<span class="soft">${tr('No follow-up date')}</span>`}<small>${esc(d.todo.trim())}</small></div>
+<div class="la"><button type="button" data-edit="${esc(id)}" aria-label="${tr('Edit')} ${n}">${tr('Edit')}</button><button type="button" data-dup="${esc(id)}" aria-label="${tr('Duplicate')} ${n}">${tr('Duplicate')}</button><button type="button" data-rm="${esc(id)}" aria-label="${tr('Delete')} ${n}">${tr('Delete')}</button></div></li>`;
+    }).join(''),
   );
-  $('ico').style.background = `var(${tone})`;
-  const fill = x => (x.col ? `style="background:var(${x.col})` : 'class="fix" style="');
-  $('bar').hidden = $('cov-c').hidden = !on;
+}
+
+// ---- Results
+// The evidence behind one criterion, opened from the results.
+const detail = (c, x) =>
+  `<details><summary>${chip(c, x)}<span>${nameOf(c, x)}</span></summary><dl class="ro"><div><dt>${tr('What the evidence says')}</dt><dd>${esc(x.e.trim()) || tr('No evidence written.')}</dd></div><div><dt>${tr('Sources')}</dt><dd>${
+    used(c, x)
+      .map(z => `${tagOf(c, z)} ${esc(z.name.trim()) || tr('Unnamed source')}${z.type ? ` (${tr(z.type)})` : ''}`)
+      .join('; ') || tr('None linked.')
+  }</dd></div>${verified(c, x) ? '' : `<div><dt>${tr('Question for the first call')}</dt><dd>${esc(x.q.trim()) || tr('No question written yet.')}</dd></div>`}</dl></details>`;
+
+function results() {
+  const c = cur(),
+    d = verdict(),
+    f = d.facts,
+    names = L => and(L.map(x => nameOf(c, x))),
+    on = weighed(c);
+  // A. Candidate overview
+  put('ov-n', v === 'practice' ? 'CMC Global' : c.name.trim() || tr('Candidate not named yet'));
+  put('ov-g', c.goal.trim() || tr('No business objective yet'));
+  put(
+    'ov-d',
+    `${c.date && c.own ? tr('Evaluated {date}', { date: longDate(c.date) }) + ' · ' : v === 'cmc' ? tr('Evaluated {date}', { date: longDate(c.date) }) + ' · ' : ''}${stateOf(c)}`,
+  );
+  // B. Recommendation
+  put('dec', tr(d.name));
+  put('why', d.why);
+  put('na-p', tr(d.next));
+  html('ico', svg(d.icon, 26));
+  $('rec').style.setProperty('--tone', `var(${d.tone})`);
+  const crit3 = [
+    [tr('Confirmed as not met'), f.incompatible],
+    [tr('Conflicting evidence'), f.conflicts],
+    [tr('Must-haves not verified'), f.mustOpen.filter(x => !f.conflicts.includes(x))],
+  ].filter(x => x[1].length);
+  html(
+    'crit-o',
+    crit3.length
+      ? `<b>${tr('Outstanding critical requirements')}</b><ul>${crit3.map(([k, L]) => `<li>${k}: ${esc(names(L))}</li>`).join('')}</ul>`
+      : '',
+  );
+  show(d.n > 0, 'how');
+  html(
+    'trace',
+    trace(c)
+      .map(
+        ([ok, s]) =>
+          `<li class="${ok ? 'ok' : 'no'}">${svg(ok ? 'check' : 'empty')}<span><span class="vh">${tr(ok ? 'Met:' : 'Not met:')} </span>${s}</span></li>`,
+      )
+      .join(''),
+  );
+  // C. Must-haves
+  const M = f.must,
+    count = [
+      [tr('Verified'), M.filter(x => verified(c, x)).length],
+      [tr('Outstanding'), f.mustOpen.filter(x => effective(c, x) !== 'Conflict').length],
+      [tr('Not met'), f.mustFailed.length],
+      [tr('In conflict'), M.filter(x => effective(c, x) === 'Conflict').length],
+    ];
+  show(M.length > 0, 'stats');
+  html('stats', count.map(([k, n]) => `<li${n ? '' : ' class="zero"'}><b>${n}</b>${k}</li>`).join(''));
+  html(
+    'must',
+    M.length
+      ? M.map(x => detail(c, x)).join('')
+      : `<p>${tr('No must-have is marked. Mark one under “Customize weights and must-haves” if the project cannot work without it.')}</p>`,
+  );
+  // D. Questions
+  const a = gaps(c),
+    li = x =>
+      `<li><b>${x.n}</b><div><span class="qn">${x.name}${x.must ? mustTag() : ''} ${chip(c, x.x)}</span><p${x.q ? '' : ' class="none"'}>${esc(x.q) || tr('No question written yet.')}</p></div></li>`;
+  html('ask', a.slice(0, 3).map(li).join(''));
+  html('ask2', a.slice(3).map(li).join(''));
+  show(a.length > 3, 'more');
+  show(a.length > 0, 'ask');
+  show(a.some(x => x.q) && v !== 'practice', 'mail');
+  $('ask-0').hidden = a.length > 0;
+  put(
+    'ask-0',
+    toFix(c).length
+      ? tr('Complete the marked fields to see whether any questions are open.')
+      : unscored(c).length
+        ? tr('Your open questions will appear here.')
+        : tr('No open questions. Confirm the scope and dates on the call.'),
+  );
+  // E. Coverage
+  const T = tally(c);
+  show(on, 'bar', 'cov-c');
   $('cov-off').hidden = on;
+  put('cov-t', total(c) === 100 ? '' : weightLine(c));
   html(
     'bar',
-    !on
-      ? ''
-      : T.filter(x => x.w)
-          .map(x => `<i ${fill(x)};width:${x.w}%" title="${x.n}: ${amount(x)}, ${x.w}%"></i>`)
-          .join(''),
+    on
+      ? T.filter(x => x.w)
+          .map(x => `<i data-n="${x.n}" ${paint(x)};width:${x.w}%" title="${tr(x.n)}: ${amount(x.c)}, ${x.w}%"></i>`)
+          .join('')
+      : '',
   );
   $('bar').setAttribute(
     'aria-label',
-    !on
-      ? 'Not available'
-      : 'Weight by status: ' +
-          T.filter(x => x.c)
-            .map(x => `${x.n} ${x.w}%`)
-            .join(', '),
+    tr('Share of the applicable weight: {list}', {
+      list: T.filter(x => x.w)
+        .map(x => `${tr(x.n)} ${x.w}%`)
+        .join(', '),
+    }),
   );
   html(
     'cov',
     T.map(
       x =>
-        `<tr${x.c ? '' : ' class="zero"'}><th scope="row"><i ${fill(x)}"></i>${x.n}</th><td>${amount(x)}</td><td>${on ? x.w + '%' : '—'}</td></tr>`,
+        `<tr><th scope="row"><i data-n="${x.n}" ${paint(x)}"></i>${tr(x.n)}</th><td>${amount(x.c)}</td><td>${x.n === NA ? tr('left out') : on ? x.w + '%' : '—'}</td></tr>`,
     ).join(''),
   );
-  for (const id of ['wsum', 'cov-t', 'cov-off']) {
-    $(id).dataset.t = on ? 'ok' : total() < 100 ? 'low' : 'high';
-    if (id !== 'cov-off') {
-      $(id).hidden = v !== 'mine';
-      put(id, weightLine());
-    }
-  }
-  const a = gaps(),
-    li = x =>
-      `<li><b>${x.n}</b><div>${x.name}${x.must ? ' <span class="tag">Must-have</span>' : ''} <span class="st" data-s="${x.s}">${x.s}</span></div><p${x.q ? '' : ' class="none"'}>${esc(x.q) || 'No question written yet.'}</p></li>`;
-  html('ask', a.slice(0, 3).map(li).join(''));
-  html('ask2', a.slice(3).map(li).join(''));
-  $('more').hidden = a.length < 4;
-  $('ask').hidden = !a.length;
-  $('ask-0').hidden = a.length > 0;
-  put(
-    'ask-0',
-    c.rows.some(bad)
-      ? 'Complete the marked fields to see whether any questions are open.'
-      : c.rows.every(x => x.s)
-        ? 'No open gaps. Confirm the scope and dates on the call.'
-        : 'Your open questions will appear here.',
-  );
+  // F. The user's decision
   put(
     'final-n',
     v === 'cmc'
-      ? `This is the author’s own choice. The system’s result is “${d}”.`
-      : `This is your own choice. The system’s result is “${d}”, and you can decide differently.`,
+      ? tr('This is the author’s own choice. The page recommends “{name}”.', { name: tr(d.name) })
+      : d.n
+        ? tr('You decide. The page recommends “{name}”, and you can disagree.', { name: tr(d.name) })
+        : tr('You decide. The page has no recommendation yet.'),
   );
-  put('final-p', c.act || 'Answer question 1 below.');
+  put('final-p', c.act || tr('Answer question 1 below.'));
   put('next-p', c.next);
+  const w = v === 'cmc' ? '' : warning(c);
+  put('final-w', w);
+  show(!!w, 'final-w');
+}
+function summary() {
+  const c = cur();
+  results();
+  if (c.own) {
+    put('wsum', weightLine(c));
+    $('wsum').dataset.t = total(c) === 100 ? 'ok' : 'off';
+  }
   put('title', title());
+  rowState();
   fields();
   assessed();
+  saveState();
   grow();
 }
+
+// ---- Practice: what is still missing before the answers can be copied
 function missing() {
   const c = st.practice,
-    no = c.rows.flatMap((x, i) => (x.s ? [] : [i])),
-    er = c.rows.flatMap((x, i) => (bad(x) ? [i] : [])),
+    names = L => and(L.map(x => nameOf(c, x))),
+    no = unscored(c),
+    er = toFix(c),
     m = [];
   if (no.length)
     m.push([
-      no.length === 6 ? 'choose a status for all six criteria' : 'choose a status for ' + and(no.map(i => CR[i][0])),
-      $('s' + no[0]),
+      no.length === c.rows.length
+        ? tr('choose a status for all six criteria')
+        : tr('choose a status for {list}', { list: names(no) }),
+      () => {
+        const i = c.rows.indexOf(no[0]);
+        expand(i, true);
+        return $('s' + i);
+      },
     ]);
-  if (er.length) {
-    const x = c.rows[er[0]],
-      k = Object.keys(check(x))[0];
+  if (er.length)
     m.push([
-      'complete the marked fields in ' + and(er.map(i => CR[i][0])),
-      k === 'a' ? $('a' + er[0]).querySelector('input,button') : $(k + er[0]),
+      tr('complete the marked fields in {list}', { list: names(er) }),
+      todo().find(x => !x[0].endsWith(tr('Choose a status.')))[1],
     ]);
-  }
   for (const [k, n] of [
     ['act', 1],
     ['rate', 2],
     ['use', 4],
   ])
-    if (!c[k]) m.push(['answer question ' + n, document.querySelector(`[name=${k}]`)]);
+    if (!c[k]) m.push([tr('answer question {n}', { n }), () => document.querySelector(`[name=${k}]`)]);
   return m;
 }
 function progress() {
   if (v !== 'practice') return;
-  const c = cur(),
-    m = missing(),
-    s = m.length
-      ? 'Before you copy: ' + m.map(x => x[0]).join('; ') + '.'
-      : c.done
-        ? 'Now paste your answers into your LinkedIn reply. If you change anything, copy again. You can also <a href="#cmc-global">compare with the example</a>.'
-        : 'All required parts are done. Press “Copy my answers” below.';
+  const m = missing();
   $('need').className = m.length ? 'miss' : '';
-  if ($('need').dataset.t !== s) {
-    $('need').dataset.t = s;
-    $('need').innerHTML = s;
+  html(
+    'need',
+    m.length
+      ? tr('Before you copy: {list}.', { list: m.map(x => x[0]).join('; ') })
+      : cur().done
+        ? 'Now paste your answers into your LinkedIn reply. If you change anything, copy again. You can also <a href="#cmc-global">compare with the example</a>.'
+        : tr('All required parts are done. Press “Copy my answers” below.'),
+  );
+  tabs();
+  put(
+    'indep',
+    locked()
+      ? tr('The worked example opens after you finish, so your evaluation stays your own.')
+      : tr('My own answers are in Example, so try yours first.'),
+  );
+}
+function tabs() {
+  for (const a of document.querySelectorAll('.tabs a')) {
+    if (a.dataset.v === v) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
   }
   document.querySelector('.tabs [data-v=cmc]').hidden = locked();
-  $('indep').textContent = locked()
-    ? 'The worked example opens after you finish, so your evaluation stays your own.'
-    : 'My own answers are in View Example, so try yours first.';
 }
+
+// Browsers without field-sizing need the height set from the content.
+const autosize = !CSS.supports('field-sizing', 'content');
+function grow() {
+  if (autosize)
+    for (const a of document.querySelectorAll('#work textarea:not(#manual)'))
+      if (a.offsetParent) {
+        a.style.height = 'auto';
+        a.style.height = a.scrollHeight + 2 + 'px';
+      }
+}
+const PRIVACY = {
+  cmc: '',
+  practice:
+    'Your answers stay on this page. They are not saved or sent, and they are lost if you close or reload it before you copy them.',
+  mine: 'Your entries stay on this device. Nothing is sent, and nothing is saved until you press “Save Draft”. Anyone who uses this browser can open a saved draft. Leave out personal data and confidential company information.',
+};
+const copyLabel = b =>
+  tr(b.id === 'notion' ? 'Copy for Notion' : v === 'practice' ? 'Copy my answers' : 'Copy scorecard');
+const resetLabel = () =>
+  put('reset', undo?.v === v ? tr('Undo ' + undo.l) : tr(v === 'mine' ? 'Clear this form' : 'Reset this case'));
+
+// ---- Draws a whole view
 function draw() {
-  const c = cur();
+  tabs();
+  show(v === 'about', 'about-v');
+  show(v !== 'about', 'work');
+  show(v === 'cmc', 'hero');
+  if (v === 'about') return;
+  const c = cur(),
+    ro = v === 'cmc',
+    mine = v === 'mine',
+    quick = c.mode === 'quick';
   tried = false;
   lastW = 0;
   emptied.clear();
-  if (v === 'cmc') seen = true;
-  cards();
-  document.querySelector('.tabs [data-v=cmc]').hidden = locked();
-  document
-    .querySelectorAll('.tabs a')
-    .forEach(a => (a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  const er = (k, i) => `<p class="er" id="er-${k}${i}" hidden></p>`,
-    at = (id, k, i, n) =>
-      `id="${id}${i}" data-k="${k}" data-i="${i}" aria-describedby="er-${id}${i}" aria-label="${n} ${CR[i][0]}"`;
-  const opt = (a, s) => a.map(k => `<option${k === s ? ' selected' : ''}>${k}</option>`).join('');
-  $('rows').innerHTML = c.rows
-    .map(
-      (
-        x,
-        i,
-      ) => `<tr><td class="n">${CR[i][0]}<small>${CR[i][2]}</small>${v === 'mine' ? `<label class="must"><input type="checkbox" id="m${i}" data-k="must" data-i="${i}" aria-label="${CR[i][0]} is a must-have requirement"${x.must ? ' checked' : ''}>Must-have requirement</label>` : x.must ? '<span class="tag">Must-have</span>' : ''}</td>
-<td class="wt">${v === 'mine' ? `<input type="number" min="0" max="100" ${at('w', 'w', i, 'Weight for')} value="${x.w}">` : x.w}%${er('w', i)}</td>${
-        v === 'cmc'
-          ? `
-<td><p class="ro">${esc(x.e)}</p><small>Source: ${used(x)
-              .map(z => `${tagOf(z)} ${esc(z.name)}`)
-              .join(
-                '; ',
-              )}</small></td><td><span class="st" data-s="${x.s}">${x.s}</span></td><td><p class="ro">${esc(x.q)}</p></td>`
-          : `
-<td><textarea ${at('e', 'e', i, 'Evidence for')} maxlength="400">${esc(x.e)}</textarea>${er('e', i)}<div id="sb${i}"><div class="links" id="a${i}" role="group" aria-label="Sources for ${CR[i][0]}" aria-describedby="er-a${i}"></div>${er('a', i)}</div></td>
-<td><select ${at('s', 's', i, 'Status of')} data-s="${x.s}"><option value="">Choose</option>${opt(S, x.s)}</select>${er('s', i)}</td>
-<td><textarea ${at('q', 'q', i, 'Question about')} maxlength="400">${esc(x.q)}</textarea>${er('q', i)}</td>`
-      }</tr>`,
-    )
-    .join('');
-  $('goal').hidden = v !== 'practice';
-  $('src').hidden = v !== 'cmc';
-  $('req').hidden = v === 'mine';
-  $('meta').hidden = v !== 'mine';
-  $('facts').hidden = $('pilot').hidden = v !== 'practice';
-  for (const k of ['name', 'goal', 'date']) $('m-' + k).value = c[k];
-  $('next').value = c.next;
-  $('call').hidden = v !== 'mine';
-  for (const k of ['offer', 'want']) $(k).value = c[k];
-  $('strategy').open = v === 'cmc'; // closed in the survey and in the user's own work
-  $('final').innerHTML = '<option value="">Choose</option>' + opt(ASK.act, c.act);
-  const ro = v === 'cmc';
-  $('final').hidden = v !== 'mine';
-  $('final-p').hidden = v === 'mine';
-  $('next').hidden = $('reset').hidden = ro;
-  $('next-p').hidden = $('cta').hidden = !ro;
-  put('fh', ro ? 'Author’s Decision' : 'Your Decision');
-  $('more').open = false;
-  $('mode').innerHTML = ro
-    ? '<span class="tag">Read only</span> This is the author’s worked example.'
-    : 'Fill in the outlined boxes. Leave out personal data and confidential company information.';
+  if (ro) seen = true;
+  // The example shows its results first and the evidence below. The other views end with the results.
+  if (ro) $('form').before($('results'));
+  else $('form').after($('results'));
+  for (const k of ['cmc', 'practice', 'mine']) show(k === v, 'lead-' + k);
+  show(ro, 'start', 'cta');
+  show(!ro, 'back', 'prog-bar', 'reset', 'next-l');
+  show(mine, 'mode', 'meta', 'custom', 'save', 'save2', 'call', 'final-l', 'follow-g');
+  show(!mine, 'req', 'final-p');
+  show(v === 'practice', 'facts', 'pilot');
+  show(v !== 'practice', 'csv', 'notion', 'brief-b');
+  show(!quick, 'lib', 'how-q');
+  show(quick, 'quick-n', 'go-full');
+  show(ro, 'next-p');
+  html('privacy', PRIVACY[v] && svg('lock') + `<span>${tr(PRIVACY[v])}</span>`);
+  show(!ro, 'privacy');
+  html(
+    'def-l',
+    FRAMEWORKS[c.fw].statuses
+      .map(s => `<div><dt>${badge(s, tr(s))}</dt><dd>${tr(STATUS[s].means)}</dd></div>`)
+      .join(''),
+  );
+  for (const r of document.getElementsByName('mode')) r.checked = r.value === c.mode;
+  $('final').innerHTML =
+    `<option value="">${tr('Choose')}</option>` + DECISIONS.map(k => `<option value="${k}">${tr(k)}</option>`).join('');
+  for (const e of document.querySelectorAll('[data-t]')) e.value = c[e.dataset.t];
+  put('fh', tr(ro ? 'The author’s decision' : 'Managerial decision'));
+  $('more').open = $('how').open = false;
   $('improve').value = c.improve;
   for (const k in ASK) for (const x of document.getElementsByName(k)) x.checked = x.value === c[k];
   $('copy').textContent = copyLabel($('copy'));
+  $('copy').className = v === 'practice' ? 'main' : '';
   $('mwrap').hidden = true;
-  resetLabel();
-  $('csv').hidden = $('notion').hidden = v === 'practice';
-  $('save2').hidden = v !== 'mine';
-  $('restore').hidden = v !== 'mine';
   $('w-msg').textContent = '';
-  note();
-  draftBar();
+  resetLabel();
+  put('note', mine ? tr('“Clear this form” does not delete a saved draft.') : '');
+  cards();
+  weights();
+  rows();
+  allLabel();
+  if (mine) list();
+  else show(false, 'saved');
   summary();
   progress();
 }
 
-// On a phone each table row becomes a card. This gives every cell the name of its column.
-new MutationObserver(() => {
-  for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
-    let i = 0,
-      p = c;
-    while ((p = p.previousElementSibling)) i += p.colSpan;
-    c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
-  }
-}).observe(document, { childList: true, subtree: true });
+// ---- Parts that never change
+for (const k in ASK)
+  $('o-' + k).innerHTML = ASK[k]
+    .map(
+      (x, i) =>
+        `<label><input type="radio" name="${k}" value="${x}">${k === 'rate' ? `<b>${x}</b><span>${tr(RATE[i])}</span>` : tr(x)}</label>`,
+    )
+    .join('');
+$('req-g').textContent = tr(CMC.goal);
+$('req-m').innerHTML = Object.entries(CMC.must)
+  .map(([k, why]) => `<div><dt>${tr(CRITERIA[k].name)}${mustTag()}</dt><dd>${tr(why)}</dd></div>`)
+  .join('');
+// About & Methodology reads the rules and weights from config.js, so the text cannot drift away from them.
+$('ab-levels').innerHTML = Object.values(LEVELS)
+  .filter(x => x.n)
+  .map(x => `<tr><th scope="row">${x.n}. ${tr(x.name)}</th><td>${tr(x.means)}</td></tr>`)
+  .join('');
+$('ab-limits').innerHTML = [
+  tr('Contact needs some evidence on at least {n} of the applicable weight, including {list}.', {
+    n: pct(RULES.contactShare),
+    list: RULES.relevance.map(k => tr(CRITERIA[k].name)).join(tr(' or ')),
+  }),
+  tr('The shortlist needs Supported evidence on at least {n} of the applicable weight.', {
+    n: pct(RULES.shortlistShare),
+  }),
+  tr('If no must-have is marked, engagement needs Supported evidence on at least {n}.', { n: pct(RULES.noMustShare) }),
+  tr('A confirmed failure of {list} counts as an incompatibility even without a must-have mark.', {
+    list: RULES.essential.map(k => tr(CRITERIA[k].name)).join(', '),
+  }),
+  tr('Criteria marked Not applicable, and ordinary criteria with 0% weight, do not count.'),
+]
+  .map(s => `<li>${s}</li>`)
+  .join('');
+$('ab-fw').innerHTML = Object.entries(CRITERIA)
+  .map(
+    ([k, x]) =>
+      `<tr><th scope="row">${tr(x.name)}</th><td>${k in FRAMEWORKS.original.weights ? FRAMEWORKS.original.weights[k] + '%' : '—'}</td><td>${FRAMEWORKS.custom.weights[k]}%</td><td>${tr(x.why)}</td></tr>`,
+  )
+  .join('');
+localize(document.body);

@@ -1,33 +1,37 @@
-// What the page holds in memory, and the one draft a user can save in this browser.
+// What the page holds in memory, and the assessments a user can save in this browser.
 
 let st = { cmc: fresh.cmc(), practice: fresh.practice(), mine: fresh.mine() },
-  v = 'cmc',
+  v = 'cmc', // the view: cmc, practice, mine or about
   undo = null;
 // Views with typed work that has not been saved, copied or exported.
 const dirty = new Set();
-let behind = false; // true when Evaluate a Partner has changes that are not in the saved draft
+let behind = false; // true when New Assessment has changes that are not in its saved copy
+const cur = () => st[v];
 const touch = () => {
   dirty.add(v);
   if (v === 'mine') behind = true;
 };
-// The stored draft was this form, and it is now deleted or replaced. The form is unsaved again.
-const lostDraft = () => {
-  if (known) {
-    dirty.add('mine');
-    behind = true;
-  }
-  known = false;
-};
 
-// ---- Draft. One draft of Evaluate a Partner, written only when the user presses "Save draft".
+// ---- Saved assessments. They are written only when the user presses a button.
 const KEY = 'partnership-radar:',
   str = x => (typeof x === 'string' ? x : '');
-// Rebuilds a case from stored data and drops anything unexpected.
+// Rebuilds an assessment from stored data and drops anything unexpected.
 function clean(o) {
-  if (o?.rows?.length !== CR.length || !Array.isArray(o.sources)) return null;
-  const d = blank();
-  for (const f of ['next', 'offer', 'want', 'act', 'name', 'goal', 'date']) d[f] = str(o[f]);
-  if (!ASK.act.includes(d.act)) d.act = '';
+  if (!Array.isArray(o?.rows) || !Array.isArray(o.sources)) return null;
+  const d = fresh.mine(),
+    keys = keysOf(d);
+  let rows = o.rows;
+  // Version 03.1 had six criteria. The new one joins at 0%, so the user's own weights and result stay as they were.
+  if (rows.length === 6) {
+    d.rows[keys.indexOf('commercial')].w = 0;
+    rows = [...rows.slice(0, 5), { ...d.rows[keys.indexOf('commercial')] }, rows[5]];
+  }
+  if (rows.length !== keys.length) return null;
+  for (const f of TEXTS) d[f] = str(o[f]);
+  d.act =
+    { 'Request additional information': DECISIONS[1], 'Place the candidate on hold': DECISIONS[4] }[d.act] ?? d.act;
+  if (![...DECISIONS, ...ASK.act].includes(d.act)) d.act = '';
+  d.mode = o.mode === 'quick' ? 'quick' : 'full';
   d.sources = o.sources.slice(0, 20).map((z, i) =>
     source(str(z?.id) || 'x' + i, {
       name: str(z?.name),
@@ -37,7 +41,7 @@ function clean(o) {
       type: TYPES.includes(z?.type) ? z.type : '',
     }),
   );
-  d.rows = o.rows.map(x => ({
+  d.rows = rows.map(x => ({
     w: clampW(x?.w),
     e: str(x?.e),
     s: S.includes(x?.s) ? x.s : '',
@@ -47,28 +51,40 @@ function clean(o) {
   }));
   return d;
 }
-function readDraft() {
+const read = k => {
   try {
-    const o = JSON.parse(localStorage.getItem(KEY + 'draft')),
-      d = clean(o?.data);
-    return d && { saved: str(o.saved), d };
+    return JSON.parse(localStorage.getItem(KEY + k));
   } catch {
     return null;
   }
-}
-function writeDraft(d, saved) {
+};
+// Every saved assessment, the last one saved first.
+const saved = () =>
+  (Array.isArray(read('assessments')?.items) ? read('assessments').items : [])
+    .map(o => ({ id: str(o?.id), saved: str(o?.saved), d: clean(o?.data) }))
+    .filter(o => o.id && o.d)
+    .sort((a, b) => (b.saved > a.saved ? 1 : -1));
+function store(items) {
   try {
-    localStorage.setItem(KEY + 'draft', JSON.stringify({ saved, data: d }));
+    const data = d => ({ ...d, id: undefined, stamp: undefined });
+    localStorage.setItem(
+      KEY + 'assessments',
+      JSON.stringify({ version: 4, items: items.map(o => ({ id: o.id, saved: o.saved, data: data(o.d) })) }),
+    );
     return true;
   } catch {
     return false;
   }
 }
-// Earlier versions saved every view automatically. Keep that work as a draft and remove everything else they stored.
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// Brings over what earlier versions stored: the single draft of Version 03, and the automatic copies before it.
 (function upgrade() {
   try {
-    const o = JSON.parse(localStorage.getItem(KEY + 'mine'));
-    if (o?.rows?.length === CR.length && !Array.isArray(o.sources) && !localStorage.getItem(KEY + 'draft')) {
+    const found = [],
+      draft = read('draft'),
+      o = read('mine');
+    if (clean(draft?.data)) found.push({ id: newId(), saved: str(draft.saved), d: clean(draft.data) });
+    else if (o?.rows?.length === 6 && !Array.isArray(o.sources)) {
       const z = [],
         add = (name, pub, type) => {
           name = str(name).trim();
@@ -87,29 +103,42 @@ function writeDraft(d, saved) {
           ...(x.s === 'Conflict' ? add(x.src2) : []),
         ],
       }));
-      if (!writeDraft(clean({ ...o, date: '', rows, sources: z }), '')) return;
+      found.push({ id: newId(), saved: '', d: clean({ ...o, date: '', rows, sources: z }) });
     }
-    for (const k of ['mine', 'practice', 'cmc', 'pilot', 'seen', 'test']) localStorage.removeItem(KEY + k);
+    // The old copy is removed only after the new one is in place.
+    if (found.length && !store([...saved(), ...found])) return;
+    for (const k of ['draft', 'mine', 'practice', 'cmc', 'pilot', 'seen', 'test']) localStorage.removeItem(KEY + k);
   } catch {}
 })();
-let known = false; // true once this page has saved or restored the stored draft
+const mineBlank = () => JSON.stringify({ ...st.mine, id: '', stamp: '' }) === JSON.stringify(fresh.mine());
+// The saved copy of the open form was deleted. The form is unsaved again.
+function lost() {
+  if (st.mine.id && !saved().some(o => o.id === st.mine.id)) {
+    st.mine.id = st.mine.stamp = '';
+    if (!mineBlank()) {
+      dirty.add('mine');
+      behind = true;
+    }
+  }
+}
 const when = s => {
   const d = new Date(s);
   return s && !isNaN(d)
-    ? `on ${d.toLocaleDateString('en-US', { dateStyle: 'long' })} at ${d.toLocaleTimeString('en-GB', { timeStyle: 'short' })}`
-    : 'by an earlier version of this page';
+    ? d.toLocaleDateString(LOCALE, { dateStyle: 'medium' }) +
+        ', ' +
+        d.toLocaleTimeString('en-GB', { timeStyle: 'short' })
+    : tr('by an earlier version');
 };
 
-// Pilot link: index.html?pilot opens Try the Scorecard and hides View Example until the participant finishes.
+// Pilot link: index.html?pilot opens Practice and hides Example until the participant finishes.
 const viaPilot = new URLSearchParams(location.search).has('pilot');
 let seen = false;
 const locked = () => viaPilot && !st.practice.done;
-const cur = () => st[v];
 const title = () =>
   v === 'cmc'
-    ? 'Should we contact CMC Global?'
+    ? tr('Should we contact CMC Global?')
     : v === 'practice'
-      ? 'Score CMC Global yourself'
+      ? tr('Score CMC Global yourself')
       : cur().name.trim()
-        ? `Should we contact ${cur().name.trim()}?`
-        : 'Should we contact this candidate?';
+        ? tr('Should we contact {name}?', { name: cur().name.trim() })
+        : tr('Should we contact this candidate?');

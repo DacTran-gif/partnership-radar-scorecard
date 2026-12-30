@@ -8,7 +8,26 @@ function route() {
   }
   draw();
 }
+const goTo = e => {
+  e.scrollIntoView({ block: 'start' });
+  e.focus({ preventScroll: true });
+};
+const jump = e => {
+  e.focus({ preventScroll: true });
+  e.scrollIntoView({ block: 'center' });
+};
+const changed = () => {
+  $('w-msg').textContent = '';
+  undo = null;
+  resetLabel();
+  touch();
+  summary();
+  progress();
+};
+
+// ---- Typing
 document.addEventListener('input', e => {
+  if (v === 'about') return;
   const t = e.target,
     c = cur(),
     k = t.dataset?.k;
@@ -21,204 +40,300 @@ document.addEventListener('input', e => {
     r[k] = k === 'w' ? clampW(t.value) : k === 'must' ? (t.checked ? '1' : '') : t.value;
     if (k === 'w') lastW = +t.dataset.i;
     if (k === 'w' && t.value !== '' && t.value !== String(r.w)) t.value = r.w;
-    if (k === 's') t.dataset.s = t.value;
   } else if (t.dataset?.z) c.sources[t.dataset.z][t.dataset.f] = t.value;
-  else if (t.id.startsWith('m-')) {
-    c[t.id.slice(2)] = t.value;
-    if (!t.value.trim()) emptied.add(t.id.slice(2));
-  } else if (['next', 'improve', 'offer', 'want'].includes(t.id)) c[t.id] = t.value;
-  else if (t.id === 'final') c.act = t.value;
-  else if (t.name in ASK) c[t.name] = t.value;
+  else if (t.dataset?.t) {
+    c[t.dataset.t] = t.value;
+    if (!t.value.trim()) emptied.add(t.dataset.t);
+  } else if (t.id === 'improve') c.improve = t.value;
+  else if (t.name === 'mode') {
+    c.mode = t.value;
+    return setMode(t.value);
+  } else if (t.name in ASK) c[t.name] = t.value;
   else return;
-  $('w-msg').textContent = '';
-  undo = null;
-  resetLabel();
-  touch();
-  draftBar();
-  summary();
-  progress();
+  changed();
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset?.k === 'w') t.value = cur().rows[t.dataset.i].w;
 });
-// Another tab saved or deleted the draft.
-addEventListener('storage', e => {
-  if (e.key === KEY + 'draft' || e.key === null) {
-    lostDraft();
-    draftBar();
+// Quick and Detailed show the same data, so switching never loses anything.
+function setMode(m) {
+  const c = cur();
+  c.mode = m;
+  undo = null;
+  touch();
+  if (m === 'full') {
+    // Open the first criterion that needs more than its status.
+    const i = c.rows.findIndex(x => required(x) && (!x.s || bad(c, x)));
+    opened.mine = new Set([Math.max(i, 0)]);
   }
+  draw();
+}
+addEventListener('storage', e => {
+  if (e.key !== KEY + 'assessments' && e.key !== null) return;
+  lost();
+  if (v !== 'mine') return;
+  list();
+  saveState();
 });
 addEventListener('beforeunload', e => {
   if (dirty.size) e.preventDefault();
 });
-// Sources: add, add from a criterion (which links it), remove.
+
+// ---- Criteria and sources
 document.addEventListener('click', e => {
-  const b = e.target.closest?.('#add,[data-add],[data-del]'),
-    c = cur();
-  if (!b) return;
-  if (b.dataset.del) {
-    undo = { v, d: structuredClone(c), l: 'remove' };
-    const [z] = c.sources.splice(+b.dataset.del, 1);
-    c.rows.forEach(x => (x.src = x.src.filter(id => id !== z.id)));
-  } else {
+  const b = e.target.closest?.('button');
+  if (!b || v === 'about') return;
+  const c = cur(),
+    o = b.dataset;
+  if (o.open) expand(+o.open, b.getAttribute('aria-expanded') !== 'true');
+  else if (o.next) {
+    const i = +o.next;
+    expand(i, false);
+    expand(i + 1, true);
+    goTo($('h' + (i + 1)));
+  } else if (b.id === 'add' || o.add) {
     const id = 'n' + Date.now().toString(36) + c.sources.length;
     c.sources.push(source(id));
-    if (b.dataset.add) c.rows[b.dataset.add].src.push(id);
-    undo = null;
+    if (o.add) c.rows[o.add].src.push(id);
+    cards();
+    changed();
+    jump($('zname' + (c.sources.length - 1)));
+  } else if (o.del) {
+    const d = structuredClone(c),
+      [z] = c.sources.splice(+o.del, 1);
+    c.rows.forEach(x => (x.src = x.src.filter(id => id !== z.id)));
+    cards();
+    changed();
+    undo = { v, d, l: 'remove' };
+    resetLabel();
+    $('add').focus();
   }
-  touch();
-  cards();
-  resetLabel();
-  draftBar();
-  summary();
-  progress();
-  if (b.dataset.del) $('add').focus();
-  else $('zname' + (c.sources.length - 1)).focus();
 });
-for (const b of document.querySelectorAll('[data-save]'))
-  b.addEventListener('click', () => {
-    const o = readDraft();
-    if (o && !known && !confirm(`Replace the draft saved ${when(o.saved)}?`)) return;
-    if (writeDraft(cur(), new Date().toISOString())) {
-      known = true;
-      behind = false;
-      dirty.delete('mine');
-      draftBar();
-      if (b.id === 'save2') {
-        b.textContent = 'Saved';
-        setTimeout(() => (b.textContent = 'Save draft'), 1800);
-      }
-    } else draftBar('This browser blocked saving. Use “Export CSV” or “Copy for Notion” to keep your work.');
-  });
-$('d-load').addEventListener('click', () => {
-  const o = readDraft();
-  if (!o) return draftBar();
-  undo = { v, d: st.mine, l: 'restore' };
-  st.mine = o.d;
-  known = true;
-  behind = false;
-  dirty.delete('mine');
-  draw();
+$('all').addEventListener('click', () => {
+  const on = !allOpen();
+  cur().rows.forEach((x, i) => expand(i, on));
 });
-$('d-del').addEventListener('click', () => {
-  const o = readDraft();
-  if (o && !confirm(`Delete the draft saved ${when(o.saved)}? This cannot be undone.`)) return;
-  try {
-    localStorage.removeItem(KEY + 'draft');
-  } catch {}
-  lostDraft();
-  draftBar('The saved draft was deleted. The form on this page is unchanged.');
+$('go-full').addEventListener('click', () => {
+  setMode('full');
+  goTo($('assess'));
 });
-// Buttons, not links, because the address hash selects the view.
-const goTo = id => {
-  const e = $(id);
-  e.scrollIntoView();
-  e.focus({ preventScroll: true });
-};
-for (const [b, to] of [
-  ['start', () => (v === 'mine' ? 'meta' : 'assess')],
-  ['jump', () => 'results'],
-  ['view', () => 'results'],
-  ['back', () => 'assess'],
-])
-  $(b).addEventListener('click', () => goTo(to()));
-addEventListener('resize', grow);
-document.fonts?.addEventListener?.('loadingdone', grow); // the web font can wrap lines differently
-
+$('fix').addEventListener('click', () => {
+  tried = true;
+  fields();
+  const x = todo()[0];
+  if (x) jump(x[1]());
+});
 for (const b of document.querySelectorAll('[data-restore]'))
   b.addEventListener('click', () => {
-    cur().rows.forEach((x, i) => {
-      x.w = CR[i][1];
-      $('w' + i).value = x.w;
-    });
+    const w = Object.values(FRAMEWORKS[cur().fw].weights);
+    cur().rows.forEach((x, i) => (x.w = $('w' + i).value = w[i]));
     lastW = 0;
-    undo = null;
-    resetLabel();
-    touch();
-    draftBar();
-    summary();
-    $('w-msg').textContent = 'Default weights restored.';
+    changed();
+    $('w-msg').textContent = tr('Default weights restored.');
     if (b.id !== 'restore') $('cov-h').focus({ preventScroll: true }); // this button has just been hidden
   });
+
+// ---- Saving. The browser stores something only after one of these buttons is pressed.
+const BLOCKED = 'This browser blocked saving. Use Export CSV or Copy for Notion to keep your work.';
+const leaving = () =>
+  !behind || mineBlank() || confirm(tr('This assessment has changes that are not saved. Continue and lose them?'));
+function openForm(d) {
+  st.mine = d;
+  behind = false;
+  dirty.delete('mine');
+  undo = null;
+  opened.mine = new Set([0]);
+  draw();
+}
+function save() {
+  if (mineBlank()) return saveState(tr('There is nothing to save yet.'));
+  const c = st.mine,
+    L = saved(),
+    old = L.find(o => o.id === c.id);
+  if (
+    old &&
+    old.saved !== c.stamp &&
+    !confirm(
+      tr('This assessment was saved again in another tab, {when}. Replace that copy?', { when: when(old.saved) }),
+    )
+  )
+    return;
+  const id = c.id || newId(),
+    at = new Date().toISOString();
+  if (!store([...L.filter(o => o.id !== id), { id, saved: at, d: c }])) return saveState(tr(BLOCKED));
+  c.id = id;
+  c.stamp = at;
+  behind = false;
+  dirty.delete('mine');
+  list();
+  saveState();
+  return true;
+}
+for (const b of document.querySelectorAll('[data-save]'))
+  b.addEventListener('click', () => {
+    if (!save()) return;
+    b.textContent = tr('Saved');
+    setTimeout(() => (b.textContent = tr('Save Draft')), 1800);
+  });
+$('new').addEventListener('click', () => {
+  if (!leaving()) return;
+  openForm(fresh.mine());
+  jump($('m-name'));
+});
+// Pressed while an assessment is already open, New Assessment starts a blank one.
+$('nav-new').addEventListener('click', e => {
+  if (v !== 'mine' || mineBlank()) return;
+  e.preventDefault();
+  $('new').click();
+});
+$('list').addEventListener('click', e => {
+  const o = e.target.closest('button')?.dataset;
+  if (!o) return;
+  const id = o.edit || o.dup || o.rm,
+    L = saved(),
+    x = L.find(k => k.id === id);
+  if (!x) return list();
+  const n = x.d.name.trim() || tr('Unnamed candidate');
+  if (o.edit) {
+    if (id === st.mine.id && !behind) return goTo($('meta'));
+    if (!leaving()) return;
+    openForm({ ...x.d, id, stamp: x.saved });
+    goTo($('meta'));
+  } else if (o.dup) {
+    const d = { ...x.d, name: tr('{name} (copy)', { name: n }).slice(0, 80) };
+    if (!store([...L, { id: newId(), saved: new Date().toISOString(), d }])) return saveState(tr(BLOCKED));
+    list();
+    $('list').querySelector('button')?.focus();
+  } else {
+    if (!confirm(tr('Delete the saved assessment “{name}”? This cannot be undone.', { name: n }))) return;
+    store(L.filter(k => k.id !== id));
+    lost();
+    list();
+    saveState();
+    ($('saved').hidden ? $('save') : $('new')).focus();
+  }
+});
 $('reset').addEventListener('click', () => {
   if (undo?.v === v) {
     st[v] = undo.d;
     undo = null;
     touch();
   } else {
-    undo = { v, d: st[v], l: 'reset' };
+    undo = { v, d: st[v], l: v === 'mine' ? 'clear' : 'reset' };
     st[v] = fresh[v]();
     dirty.delete(v);
   }
-  if (v === 'mine') known = false;
   draw();
 });
-let copyTimer; // timer that turns "Copied" back into the label
-async function copyOut(b, s) {
+
+// ---- Moving around the page
+$('start').addEventListener('click', () => goTo($('assess')));
+$('back').addEventListener('click', () => goTo($('assess')));
+$('view').addEventListener('click', () => goTo($('results')));
+for (const b of document.querySelectorAll('[data-to]')) b.addEventListener('click', () => goTo($(b.dataset.to)));
+addEventListener('resize', grow);
+document.fonts?.addEventListener?.('loadingdone', grow); // the web font can wrap lines differently
+
+// ---- Copying and exporting
+async function copyOut(b, s, label) {
   const from = v;
   $('mwrap').hidden = true;
   try {
     await navigator.clipboard.writeText(s);
-    dirty.delete(from);
-    clearTimeout(copyTimer);
-    for (const x of [$('copy'), $('notion')]) x.textContent = copyLabel(x);
-    b.textContent = 'Copied';
-    copyTimer = setTimeout(() => (b.textContent = copyLabel(b)), 1800);
+    if (label) dirty.delete(from); // the whole scorecard was copied
+    clearTimeout(b.timer);
+    b.dataset.label ||= b.textContent;
+    b.textContent = tr('Copied');
+    b.timer = setTimeout(() => {
+      b.textContent = label ? label() : b.dataset.label;
+      delete b.dataset.label;
+    }, 1800);
   } catch {
+    ($('brief').open ? $('brief-m') : $('mhome')).append($('mwrap'));
     $('mwrap').hidden = false;
     $('manual').value = s;
     $('manual').focus();
     $('manual').select();
   }
 }
+// An unfinished scorecard can still be exported. It is labelled, and the missing inputs are marked on the page.
+const showMissing = () => {
+  if (v === 'mine' && partial(cur())) {
+    tried = true;
+    fields();
+  }
+};
 $('copy').addEventListener('click', async () => {
   if (v === 'practice') {
     const m = missing();
     if (m.length) {
       tried = true;
       fields();
-      m[0][1].focus();
+      jump(m[0][1]());
       return;
     }
   }
-  await copyOut($('copy'), text());
+  await copyOut($('copy'), text(), () => copyLabel($('copy')));
   showMissing();
   if (v === 'practice' && !cur().done) {
     cur().done = '1';
     progress();
   }
 });
-// An unfinished scorecard can still be exported. It is labelled, and the missing inputs are marked on the page.
-const showMissing = () => {
-  if (v === 'mine' && partial()) {
-    tried = true;
-    fields();
-  }
-};
 $('notion').addEventListener('click', () => {
-  copyOut($('notion'), markdown());
+  copyOut($('notion'), markdown(), () => copyLabel($('notion')));
   showMissing();
 });
-$('csv').addEventListener('click', () => {
-  const c = cur(),
-    a = document.createElement('a'),
-    n = c.name
-      .trim()
-      .replace(/[\\/:*?"<>|\s\x00-\x1f]+/g, '-')
-      .replace(/^[-.]+|[-.]+$/g, '');
-  a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' }));
-  a.download = `partner-scorecard-${n || 'candidate'}-${c.date || today()}.csv`;
-  document.body.append(a);
+const fileName = s =>
+  s
+    .trim()
+    .replace(/[\\/:*?"<>|\s\x00-\x1f]+/g, '-')
+    .replace(/^[-.]+|[-.]+$/g, '') || 'candidate';
+function download(s, type, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([s], { type }));
+  a.download = name;
+  ($('brief').open ? $('brief') : document.body).append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$('csv').addEventListener('click', () => {
+  download(csv(), 'text/csv;charset=utf-8', `partner-scorecard-${fileName(cur().name)}-${cur().date || today()}.csv`);
   dirty.delete(v);
-  draftBar();
   showMissing();
 });
+$('mail').addEventListener('click', () => copyOut($('mail'), requestText(cur())));
+
+// ---- Call brief
+$('brief-b').addEventListener('click', () => {
+  const c = cur();
+  put('brief-h', tr('Call brief: {name}', { name: c.name.trim() || tr('Unnamed candidate') }));
+  $('brief-c').innerHTML =
+    brief(c, verdict())
+      .map(x => {
+        const k = x.ordered && gaps(c).some(g => g.q) ? 'ol' : 'ul';
+        return `<section><h3>${x.h}${x.tag ? ` <span class="tag ${x.tag}">${tr(TAGS[x.tag])}</span>` : ''}</h3><${k}>${x.items.map(s => `<li>${esc(s)}</li>`).join('')}</${k}></section>`;
+      })
+      .join('') +
+    `<p class="soft">${tr('Evidence and sources are as entered by the user. The page has not verified them.')}</p>`;
+  $('brief').showModal();
+  $('brief-c').scrollTop = 0;
+});
+$('brief-x').addEventListener('click', () => $('brief').close());
+$('brief').addEventListener('close', () => {
+  $('mhome').append($('mwrap'));
+  $('mwrap').hidden = true;
+});
+$('brief-y').addEventListener('click', () => copyOut($('brief-y'), briefText(cur(), verdict())));
+$('brief-d').addEventListener('click', () =>
+  download(briefText(cur(), verdict()), 'text/plain;charset=utf-8', `call-brief-${fileName(cur().name)}.txt`),
+);
+
 addEventListener('hashchange', () => {
   undo = null;
+  $('brief').close();
   route();
   scrollTo(0, 0);
 });
